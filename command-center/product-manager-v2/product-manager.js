@@ -60,6 +60,17 @@
     $(id).replaceChildren(new Option(label,''),...values.map(v=>new Option(v,v)));
     $(id).value=state[id]||'';
   }
+  function sourcePDFCheck(row){
+    const sport=row.sport.toLowerCase();
+    const codes=[row.code,...Object.values(row.refs??{}).flat().map(ref=>ref?.Code||ref?.code)];
+    const flags=codes.reduce((status,code)=>status|(globalThis.PMSourcePDFStatus?.[sport+'|'+code]??0),0);
+    if(!flags)return;
+    const label=['Checklist','Odds'].filter((_,i)=>flags&(1<<i)).join(' and ')+' source PDF'+(flags===3?'s':'')+' downloaded';
+    const icon=el('span','✓','source-pdf-check');
+    icon.title=label;
+    icon.setAttribute('role','img');icon.setAttribute('aria-label',label);
+    return icon;
+  }
   function renderList(data){
     $('sports').replaceChildren(...data.sports.map(s=>{
       const b=btn(s.sport,()=>navigate({sport:s.sport,page:1,id:'',year:'',manufacturer:''}));
@@ -82,6 +93,8 @@
       a.href='?'+p;
       a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();navigate({id:row.id,tab:'overview'});};
       name.append(a);
+      const pdfCheck=sourcePDFCheck(row);
+      if(pdfCheck)name.append(pdfCheck);
       if(row.issues.some(i=>i.kind==='count_review'))name.append(el('div','Counts need review','more'));
       const cv=el('td'),prv=el('td'),action=el('td');
       cv.append(badge(row.cv_status));prv.append(badge(row.prv_status));
@@ -116,6 +129,8 @@
   function renderProduct(data){
     const r=data.product;
     $('detail-name').textContent=r.product;
+    const pdfCheck=sourcePDFCheck(r);
+    if(pdfCheck)$('detail-name').append(pdfCheck);
     $('detail-meta').textContent=[r.sport,r.year,'Updated '+time(r.last_updated)].filter(Boolean).join(' · ');
     $('workspace-tabs').replaceChildren(...tabs.map(([id,label])=>{
       const button=btn(label,()=>navigate({tab:id}));

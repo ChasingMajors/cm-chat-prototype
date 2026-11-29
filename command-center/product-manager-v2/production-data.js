@@ -22,9 +22,9 @@
   }
   async function load(product,kind,{signal,fetcher=fetch}={}) {
     if(!['cv','prv'].includes(kind))throw Error('Invalid data collection.');
-    const startVaultDraft=kind==='prv'&&product.refs.prv.length===0&&product.refs.json.length===1&&
+    const resolveVault=kind==='prv'&&product.refs.prv.length===0&&product.refs.json.length===1&&
       refCode(product.refs.json[0])===product.code&&sportKey(product.refs.json[0].sport)===sportKey(product.sport);
-    const refs=product.refs[kind==='cv'||startVaultDraft?'json':'prv'];
+    const refs=product.refs[kind==='cv'||resolveVault?'json':'prv'];
     if(refs.length!==1)throw Error(refs.length?'Source identity is ambiguous.':'No '+kind.toUpperCase()+' source is indexed for this product.');
     const ref=refs[0],code=refCode(ref),sport=sportKey(ref.sport);
     if(!code||!sport)throw Error('The product source is missing its identifier.');
@@ -55,22 +55,26 @@
         {name:'Parallels',rows:p.parallels||[],defaults:{code},fields:['parallel_name','serial_no','applies_to_section','applies_to_subset']},
         {name:'Product metadata',rows:[p.meta],singleton:true}];
       source='Live production Checklist Vault JSON';
-    }else if(startVaultDraft){
-      const [checklistIndex,vaultIndex]=await Promise.all([live('/data/v1/checklists/index.json'),live('/data/v2/vault/index.json')]);
-      assertRevision(checklistIndex,revision);
-      assertRevision(vaultIndex,revision);
-      const [checklist,duplicate]=exact(checklistIndex.index,code,sport);
-      const existingVault=vaultIndex.index.some(entry=>sportKey(entry.sport)===sport&&
-        (refCode(entry)===code||(checklist?.DisplayName&&entry.DisplayName===checklist.DisplayName)));
-      if(!checklist||duplicate||existingVault)
-        throw Error('Production source indexing changed. Reload the inventory and open the product again.');
-      tables=[vaultTable(code,[])];
-      source='New Print Run Vault draft';
-      note='This product has a production checklist and no published Vault source. Add records to start a local draft.';
     }else{
       const index=await live('/data/v2/vault/index.json');
       assertRevision(index,revision);
       const matches=exact(index.index,code,sport);
+      if(resolveVault){
+        const checklistIndex=await live('/data/v1/checklists/index.json');
+        assertRevision(checklistIndex,revision);
+        const [checklist,duplicate]=exact(checklistIndex.index,code,sport);
+        const existingVault=index.index.some(entry=>sportKey(entry.sport)===sport&&
+          checklist?.DisplayName&&entry.DisplayName===checklist.DisplayName);
+        if(!checklist||duplicate||matches.length===0&&existingVault)
+          throw Error('Production source indexing changed. Reload the inventory and open the product again.');
+        if(matches.length===0){
+          if((await live('/data/publish-release.json')).release_sha!==revision)
+            throw Error('Production changed while this product was loading. Reload the product to continue.');
+          return {ok:true,source:'New Print Run Vault draft',revision,
+            note:'This product has a production checklist and no published Vault source. Add records to start a local draft.',
+            publishAvailable:false,tables:[vaultTable(code,[])]};
+        }
+      }
       if(matches.length!==1)throw Error('The indexed Vault source changed. Reload the inventory and open the product again.');
       const p=validate(await live(PRV+file(matches[0].file)));
       tables=[vaultTable(code,p.rows),
@@ -112,6 +116,38 @@
     return {ok:true,source,revision,note,publishAvailable:false,tables};
   }
 
+  async function publishedDetail(id,sport,{signal,fetcher=fetch}={}){
+    const parts=id.split('|');
+    if(parts.length!==2||parts[0]!==sport||!parts[1])return null;
+    const code=parts[1], normalizedSport=sportKey(sport);
+    async function get(path){
+      const response=await fetcher(LIVE+path,{signal,cache:'no-cache',credentials:'omit'});
+      if(!response.ok)throw Error('Production data could not be read (HTTP '+response.status+').');
+      return response.json();
+    }
+    const revision=(await get('/data/publish-release.json')).release_sha;
+    if(!/^[a-f0-9]{40}$/.test(revision??''))return null;
+    const cvPath='/data/v1/checklists/index.json',prvPath='/data/v2/vault/index.json';
+    const [cvIndex,prvIndex]=await Promise.all([get(cvPath),get(prvPath)]);
+    assertRevision(cvIndex,revision);
+    assertRevision(prvIndex,revision);
+    const json=exact(cvIndex.index,code,normalizedSport),prv=exact(prvIndex.index,code,normalizedSport);
+    if(json.length!==1||prv.length>1)return null;
+    const ref=json[0];
+    const manifest=await get(CV+file(normalizedSport+'.json'));
+    const name=owned(manifest.product_map,code), shard=name?await get(CV+file(name)):manifest;
+    const cv=owned(shard.products,code);
+    if(cv?.meta?.code!==code||sportKey(cv.meta.sport)!==normalizedSport||!Array.isArray(cv.rows))return null;
+    if((await get('/data/publish-release.json')).release_sha!==revision)return null;
+    return {ok:true,product:{id,sport,code,product:ref.DisplayName,year:ref.year,refs:{json,prv,d1:[]},
+      cv_status:'Not Verified',cv_json_count:cv.rows.length,prv_status:prv[0]?.row_count>0?'Not Verified':'Missing',
+      prv_count:prv[0]?.row_count??0,identity_match:'Exact product identifier and normalized sport',
+      issues:[{kind:'stale',message:'This product is live. Sentinel inventory checks are pending.'}]},
+      sources:{cv:{url:LIVE+(name?CV+file(name):cvPath),revision},
+        prv:{url:LIVE+(prv[0]?.file?PRV+file(prv[0].file):prvPath),revision}},
+      freshness:'Published JSON is available while Sentinel refreshes its inventory.'};
+  }
+
   async function activity(signal,fetcher=fetch) {
     const response=await fetcher(LIVE+'/data/recent.json',{signal,cache:'no-cache',credentials:'omit'});
     if(!response.ok)throw Error('Recent activity is unavailable.');
@@ -130,6 +166,6 @@
     return {...row,last_updated:row.last_updated||latest||null,
       last_verified:row.last_verified||[row.cv_fact?.observed_at,row.prv_fact?.observed_at].filter(Boolean).sort().pop()||null};
   }
-  const api={load,activity,decorate};
+  const api={load,publishedDetail,activity,decorate};
   if(typeof module==='object')module.exports=api;else root.PMProductionData=api;
 })(globalThis);

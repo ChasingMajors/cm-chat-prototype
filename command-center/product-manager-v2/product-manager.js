@@ -247,7 +247,13 @@
         const params={id:state.id,sport:state.sport};
         if(force||detail?.product.id!==state.id){
           $('detail-content').replaceChildren();
-          const result=await request('productManagerDetail',params,signal);
+          let result;
+          try{result=await request('productManagerDetail',params,signal);}
+          catch(error){
+            if(error.message!=='Product not found in the current inventory.')throw error;
+            result=await PMProductionData.publishedDetail(params.id,params.sport,{signal});
+            if(!result)throw error;
+          }
           if(!valid())return;
           detail={...result,product:PMProductionData.decorate(result.product,recent)};
         }

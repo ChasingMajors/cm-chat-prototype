@@ -477,15 +477,21 @@
       "sport": "basketball",
       "code": "",
       "riskLevel": "medium",
-      "status": "approval_required",
+      "status": "failed",
       "recommendedAction": "Create approval task: inspect source checklist, import into Basketball source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Timeout: https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-11-30T16:57:04.454Z"
+      "updatedAt": "2026-12-01T16:57:04.601Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2025-26 Topps Five Star Basketball but it failed. Timeout: https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
+      "autoExecutedAt": "2026-12-01T16:57:04.601Z"
     },
     {
       "id": "source_watch|baseball|2026 topps gilded collection baseball",
@@ -827,7 +833,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-11-30T16:57:04.454Z"
+      "updatedAt": "2026-12-01T16:57:04.601Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2021,6 +2027,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1796144469119_alert",
+      "ts": "2026-12-01T16:57:04.601Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796144468409",
+      "ts": "2026-12-01T16:57:04.601Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2025-26 Topps Five Star Basketball -> failed (Timeout: https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "validated",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796144468407",
+      "ts": "2026-12-01T16:57:04.601Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2025-26 Topps Five Star Basketball: Checklist sheet write failed. Timeout: https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
+      "status": "failed",
+      "product": "2025-26 Topps Five Star Basketball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796144462975",
+      "ts": "2026-12-01T16:57:04.601Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1796058025537_alert",
       "ts": "2026-11-30T16:57:04.454Z",
       "type": "admin_alert",
@@ -2779,82 +2825,30 @@
       "status": "failed",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1794243610535_alert",
-      "ts": "2026-11-09T16:57:03.649Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794243610076",
-      "ts": "2026-11-09T16:57:03.649Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto action: PRV coverage differences or uncertainty require explicit product approval before writing. Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794243610075",
-      "ts": "2026-11-09T16:57:03.649Z",
-      "type": "auto_action",
-      "title": "Full-auto action blocked",
-      "detail": "Condensed Clean-Up Analysis: 2026 Triumphant Tennis 2026 Royalty Premier League 2025-26 Definitive Basketball: PRV coverage differences or uncertainty require explicit product approval before writing.",
-      "status": "needs_review",
-      "product": "Condensed Clean-Up Analysis: 2026 Triumphant Tennis 2026 Royalty Premier League 2025-26 Definitive Basketball",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794243610072",
-      "ts": "2026-11-09T16:57:03.649Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-11-30T16:57:04.454Z",
+    "generated_at": "2026-12-01T16:57:04.601Z",
     "checked": {
-      "checklist_count": 20,
+      "checklist_count": 0,
       "prv_count": 0,
       "skipped_ignored": 0
     },
     "completed_count": 0,
-    "needs_admin_count": 12,
-    "blocked_count": 2,
+    "needs_admin_count": 0,
+    "blocked_count": 3,
     "completed": [],
-    "needs_admin": [
-      "Checklist review: 2026 Topps Black and White MLS Soccer | soccer | missing",
-      "Checklist review: 2025-26 Panini National Treasures Road to FIFA World Cup 2026 Soccer | soccer | missing",
-      "Checklist review: 2025-26 Topps Stadium Club Basketball | basketball | missing",
-      "Checklist review: 2026 Topps Gilded Collection Baseball | baseball | missing",
-      "Checklist review: 2025-26 Topps Five Star Basketball | basketball | missing",
-      "Checklist review: 2026-27 Upper Deck Black Diamond Hockey | hockey | missing",
-      "Checklist review: 2026 Panini Prizm Black NWSL Soccer | soccer | missing",
-      "Checklist review: 2026 Panini Absolute Football | football | missing",
-      "Checklist review: 2026 Topps Chrome Football | football | missing",
-      "Checklist review: 2026 Topps Pro Debut Baseball | baseball | missing",
-      "Checklist review: 2025-26 Topps X Bob Ross The Joy of Basketball | basketball | missing",
-      "Checklist review: 2026-27 Topps Gold Premier League Soccer | soccer | missing"
-    ],
+    "needs_admin": [],
     "blocked": [
-      "2026-27 Upper Deck Black Diamond Hockey -> failed: Checklist source or target changed. Preview again before writing.",
+      "2025-26 Topps Five Star Basketball -> failed: Timeout: https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
+      "Checklist watch failed: Timeout: https://www.checklistcenter.com/",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
     "proof": [],
     "next_step": "Review blocked items first. Sentinel created/kept them out of full-auto until an admin or engineering fix is safe.",
-    "summary": "Checked 20 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 12 needs-admin item(s), 2 blocked/issue item(s)."
+    "summary": "Checked 0 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 0 needs-admin item(s), 3 blocked/issue item(s)."
   },
   "visual_tests": {
     "soccer|2025_26_topps_uefa_japan_edition": {
@@ -8136,7 +8130,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-11-30T17:00:25.585Z",
+  "saved_at": "2026-12-01T17:01:09.189Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

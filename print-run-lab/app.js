@@ -38,7 +38,7 @@ function permissions(){
   for(const el of document.querySelectorAll('[data-lock-done],[data-lock-cancel]')){const k=el.dataset.lockDone||el.dataset.lockCancel;el.hidden=!edit||!locks[k];el.disabled=busy;}
   for(const el of document.querySelectorAll('[data-lock]')){el.hidden=!edit||!locks[el.dataset.lock];el.disabled=!edit||busy||!locks[el.dataset.lock];}
   $('exportProject').disabled=!project.families.length;
-  $('projects').disabled=busy||!!pendingPublish;$('example').disabled=busy||!!pendingPublish;$('refreshProjects').disabled=busy||!!pendingPublish;
+  $('projects').disabled=busy||!!pendingPublish;if($('example'))$('example').disabled=busy||!!pendingPublish;$('refreshProjects').disabled=busy||!!pendingPublish;
 }
 function rememberPublic(){lastPublic={project:structuredClone(project),snapshot:frozenSnapshot?structuredClone(frozenSnapshot):null,entry:selectedEntry?{...selectedEntry}:null};}
 function lockOwner(message='Authoring locked. Public viewing and exports remain available.'){
@@ -151,7 +151,7 @@ function renderResults(){
   $('resultNote').textContent=(fit.hasEstimate?fit.assumptions+' Autograph/memorabilia eligibility can vary by parallel. Known numbering is separate from the estimated checklist average.':'An unresolved allocation cannot establish separate format copies; enter a known pack total or add an independent anchor above.')+(cardView?' Card view omits sections with incomplete identities or differing eligibility counts; per-subject values assume equal production.':'');
   $('export').disabled=!fit.valid;$('exportCards').disabled=!fit.valid;
 }
-$('example').addEventListener('click',async()=>{
+$('example')?.addEventListener('click',async()=>{
   if(busy||pendingPublish)return;
   if(canEdit()&&project.families.length&&!confirm('Load the example? Save your local draft first if you want to keep edits.'))return;
   const sequence=++loadSequence;setBusy(true);const previous=project;

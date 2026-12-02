@@ -13,9 +13,19 @@ let project={version:1,title:'',families:[],formats:[],rows:[],packTotals:[],all
 const operator=createOperatorClient();
 let owner={authorized:false,publish:false},authEpoch=0,loadSequence=0,catalog=[],frozenSnapshot=null,lastPublic=null,selectedEntry=null,editBase=null,pendingPublish=null,pendingDraft=null;
 const canEdit=()=>owner.authorized&&!frozenSnapshot&&!pendingPublish;
+// Section edit locks: tables stay read-only until the owner clicks that section's Edit. One section at a time;
+// Cancel restores the project as it was when Edit was clicked.
+let locks={families:false,odds:false,anchors:false},lockSnapshot=null,packEdit=new Set();
+const unlocked=k=>canEdit()&&locks[k];
+function resetLocks(){locks={families:false,odds:false,anchors:false};lockSnapshot=null;packEdit=new Set();}
+const FORMAT_CHOICES=['Hobby','Jumbo / HTA','Breaker\'s Delight','Sapphire','Mega Box','Value Box','Hanger','Blaster','Fat Pack','First Day Issue'];
+function guessFormat(raw){const s=String(raw).toUpperCase();return /BREAKER|DELIGHT/.test(s)?'Breaker\'s Delight':/FIRST DAY|\bFDI\b/.test(s)?'First Day Issue':/SAPPHIRE/.test(s)?'Sapphire':/\bHTA\b|JUMBO/.test(s)?'Jumbo / HTA':/MEGA/.test(s)?'Mega Box':/VALUE/.test(s)?'Value Box':/HANGER/.test(s)?'Hanger':/BLASTER/.test(s)?'Blaster':/FAT PACK/.test(s)?'Fat Pack':/HOBBY/.test(s)?'Hobby':null;}
+const BRAND_WORDS=/\b(?:topps|bowman)\b/gi,squash=s=>String(s).replace(BRAND_WORDS,' ').replace(/\bcards?\b/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
+// Suggest odds-name → section links for unmatched rows whose name starts with a section name minus brand words.
+function aliasSuggestions(){const out=new Map();for(const r of project.rows){if(r.familyId)continue;const name=squash(r.name);const hits=project.families.map(f=>({f,k:squash(f.name)})).filter(x=>x.k&&(name===x.k||name.startsWith(x.k+' ')));if(!hits.length)continue;const top=Math.max(...hits.map(x=>x.k.length)),best=hits.filter(x=>x.k.length===top);if(best.length!==1)continue;const need=best[0].k.split(' ').length,real=r.name.trim().split(/\s+/);let n=0,end=0;for(;end<real.length&&n<need;end++)if(!/^(?:topps|bowman|cards?)$/i.test(real[end]))n++;const from=real.slice(0,end).join(' ');if(!(project.aliases||[]).some(a=>a.from.toLowerCase()===from.toLowerCase()))out.set(from.toLowerCase(),{from,to:best[0].f.id,name:best[0].f.name,rows:(out.get(from.toLowerCase())?.rows||0)+1});}return [...out.values()];}
 const PENDING_KEY='cm_print_run_pending_publish_v1';
 function savePending(){try{if(pendingPublish)sessionStorage.setItem(PENDING_KEY,JSON.stringify(pendingPublish));else sessionStorage.removeItem(PENDING_KEY);}catch{}}
-function readOnly(id){if(canEdit())return;for(const el of $(id).querySelectorAll('input,select,button')){if(el.tagName==='BUTTON'){el.remove();continue;}const span=document.createElement('span');span.textContent=el.tagName==='SELECT'?(el.selectedOptions[0]?.textContent||'—'):el.type==='checkbox'?(el.checked?'Yes':'No'):(el.value||el.placeholder||'—');el.replaceWith(span);}}
+function readOnly(id,lock){if(canEdit()&&(!lock||locks[lock]))return;for(const el of $(id).querySelectorAll('input,select,button')){if(el.tagName==='BUTTON'){el.remove();continue;}const span=document.createElement('span');span.textContent=el.tagName==='SELECT'?(el.selectedOptions[0]?.textContent||'—'):el.type==='checkbox'?(el.checked?'Yes':'No'):(el.value||el.placeholder||'—');el.replaceWith(span);}}
 function permissions(){
   const edit=canEdit();for(const el of document.querySelectorAll('[data-owner-control]')){el.hidden=!edit;el.disabled=!edit||busy;}
   for(const id of ['robustWeights','roundingWeights'])$(id).closest('label').hidden=!edit;
@@ -23,6 +33,10 @@ function permissions(){
   $('approvePublic').disabled=!edit;
   $('publish').disabled=!edit||!owner.publish||busy||!fit?.valid||!!pendingPublish||!$('approvePublic').checked;
   $('publishStatus').hidden=!pendingPublish||!owner.authorized;
+  const open=Object.keys(locks).find(k=>locks[k]);
+  for(const el of document.querySelectorAll('[data-lock-edit]')){el.hidden=!edit||locks[el.dataset.lockEdit];el.disabled=busy||(!!open&&open!==el.dataset.lockEdit);}
+  for(const el of document.querySelectorAll('[data-lock-done],[data-lock-cancel]')){const k=el.dataset.lockDone||el.dataset.lockCancel;el.hidden=!edit||!locks[k];el.disabled=busy;}
+  for(const el of document.querySelectorAll('[data-lock]')){el.hidden=!edit||!locks[el.dataset.lock];el.disabled=!edit||busy||!locks[el.dataset.lock];}
   $('exportProject').disabled=!project.families.length;
   $('projects').disabled=busy||!!pendingPublish;$('example').disabled=busy||!!pendingPublish;$('refreshProjects').disabled=busy||!!pendingPublish;
 }
@@ -50,6 +64,7 @@ async function loadPdf(kind,buffer,name,sequence=loadSequence){
   project.sources[kind]={name,pages};project.allowScenario=false;rematch();
 }
 function render(){
+  if(!canEdit())resetLocks();
   $('workspace').hidden=!project.sources.checklist&&!project.sources.odds&&!project.families.length;
   if($('title'))$('title').value=project.title;
   $('referenceNote').textContent=project.referenceSource?project.referenceSource+'. Numbering and box configurations are reference inputs, separate from the PDFs.':'';
@@ -60,35 +75,44 @@ function render(){
   $('formatCount').textContent=`${project.formats.length} pack formats`;
   $('warnings').innerHTML=project.warnings.map(w=>`<p>${esc(w.kind)}: ${esc(w.text)}</p>`).join('')||'<p>No extraction warnings. Review section counts and matches before using estimates.</p>';
   $('sourceText').textContent=Object.entries(project.sources).map(([kind,source])=>`${kind.toUpperCase()}: ${source.name}\n`+source.pages.map(p=>`PAGE ${p.number}\n`+p.rows.map(r=>r.text).join('\n')).join('\n\n')).join('\n\n');
-  $('families').innerHTML=project.families.map(f=>`<tr><td><input aria-label="Section name" data-family="${esc(f.id)}" data-field="name" value="${esc(f.name)}"></td><td><input aria-label="Section card count" type="number" min="1" step="1" data-family="${esc(f.id)}" data-field="count" value="${f.count}"><small> ${f.cards.length} extracted</small></td><td>${esc(f.page||'Manual')}</td><td><button class="remove" data-remove-family="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">×</button></td></tr>`).join('');
+  $('families').innerHTML=project.families.map(f=>`<tr><td><input aria-label="Section name" data-family="${esc(f.id)}" data-field="name" value="${esc(f.name)}"></td><td><input aria-label="Section card count" type="number" min="1" step="1" data-family="${esc(f.id)}" data-field="count" value="${f.count}"><small> ${f.cards.length} extracted</small></td><td><button class="remove" data-remove-family="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">×</button></td></tr>`).join('');
   renderOdds();
   $('formats').innerHTML=project.formats.map((name,i)=>{
     const config=project.formatConfigs&&Object.hasOwn(project.formatConfigs,name)?project.formatConfigs[name]:{};
-    return `<div class="format-card"><label>Format name <input data-format-name="${i}" aria-label="Pack format name ${i+1}" value="${esc(name)}"></label><label for="pack${i}">Pack total</label><input id="pack${i}" data-pack="${i}" type="number" min="0" step="any" placeholder="Auto from anchors" value="${project.packTotals[i]??''}"><span id="estimate${i}"></span><label>Cards per pack<input data-config="cardsPerPack" data-format-index="${i}" type="number" min="1" step="1" value="${config.cardsPerPack??''}" placeholder="Optional" aria-label="Cards per pack for ${esc(name)}"></label><label>Packs per box<input data-config="packsPerBox" data-format-index="${i}" type="number" min="1" step="1" value="${config.packsPerBox??''}" placeholder="Optional" aria-label="Packs per box for ${esc(name)}"></label><span id="configCheck${i}"></span><small>${esc(config.source||'')}</small><button data-remove-format="${i}" style="margin-top:8px">Remove format</button></div>`;
+    const known=FORMAT_CHOICES.includes(name),guess=!known?guessFormat(name):null,entered=project.packTotals[i]!==null&&project.packTotals[i]!==undefined;
+    const nameField=canEdit()?`<select data-format-choice="${i}" aria-label="Pack format ${i+1}">${FORMAT_CHOICES.map(c=>`<option ${c===name?'selected':''}>${esc(c)}</option>`).join('')}<option value="__other" ${known?'':'selected'}>Other…</option></select>${known?'':`<input data-format-name="${i}" aria-label="Custom pack format name ${i+1}" value="${esc(name)}">`}${guess&&!project.formats.includes(guess)?`<button data-format-use="${i}" data-format-guess="${esc(guess)}">Use “${esc(guess)}”</button>`:''}`:`<strong>${esc(name)}</strong>`;
+    const pack=packEdit.has(i)&&canEdit()?`<input id="pack${i}" data-pack-input="${i}" type="number" min="0" step="any" placeholder="Packs of this format" value="${project.packTotals[i]??''}"><span class="toolbar"><button data-pack-save="${i}">Save</button><button data-pack-cancel="${i}">Cancel</button></span>`
+      :`<span class="pack-display">${entered?'Entered: '+fmt(project.packTotals[i])+' packs':'Auto from anchors'}</span>${canEdit()?`<span class="toolbar"><button data-pack-edit="${i}">Edit Total Packs</button>${entered?`<button data-pack-revert="${i}">Revert to auto</button>`:''}</span>`:''}`;
+    return `<div class="format-card"><label>Format name ${nameField}</label><small>${esc(config.source||'')}</small><span>Pack total</span>${pack}<span id="estimate${i}"></span><span id="packWarn${i}" class="bad"></span><label>Cards per pack<input data-config="cardsPerPack" data-format-index="${i}" type="number" min="1" step="1" value="${config.cardsPerPack??''}" placeholder="Optional" aria-label="Cards per pack for ${esc(name)}"></label><label>Packs per box<input data-config="packsPerBox" data-format-index="${i}" type="number" min="1" step="1" value="${config.packsPerBox??''}" placeholder="Optional" aria-label="Packs per box for ${esc(name)}"></label><span id="configCheck${i}"></span><button data-remove-format="${i}" style="margin-top:8px">Remove format</button></div>`;
   }).join('');
   $('roundingWeights').checked=project.roundingWeights===true;
   $('robustWeights').checked=project.robustWeights===true;
   renderAliases();
   recalculate();
-  readOnly('families');readOnly('formats');permissions();
+  readOnly('families','families');readOnly('formats');permissions();
 }
 function renderAliases(){
   // Alias targets are stable family IDs; the option value is the id and the
   // visible label is the current family name, so a rename never breaks the alias.
   $('aliasTo').innerHTML=project.families.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
   $('aliasRows').innerHTML=(project.aliases||[]).map((a,i)=>{const fam=project.families.find(f=>f.id===a.to);return `<tr><td>${esc(a.from)}</td><td>${esc(fam?fam.name:'(section removed)')}</td><td><button class="remove" data-remove-alias="${i}" aria-label="Remove alias ${esc(a.from)}">×</button></td></tr>`;}).join('')||'<tr><td colspan="3">No aliases. Add one when an odds row name does not match its checklist section.</td></tr>';
-  readOnly('aliasRows');
+  const unmatched=project.rows.some(r=>!r.familyId),sugg=aliasSuggestions();
+  if($('aliasPanel'))$('aliasPanel').hidden=!unmatched&&!(project.aliases||[]).length;
+  if($('aliasSuggest'))$('aliasSuggest').innerHTML=sugg.length?'<p>Suggested links for unmatched rows:</p>'+sugg.map(s=>`<p>“${esc(s.from)}” → ${esc(s.name)} <small>(${s.rows} row${s.rows===1?'':'s'})</small> <button data-accept-alias="${esc(s.from)}" data-accept-to="${esc(s.to)}" data-lock="odds" hidden>Accept</button></p>`).join(''):'';
+  readOnly('aliasRows','odds');
 }
 function renderOdds(){
-  $('oddsHead').innerHTML='<tr><th>Parallel</th><th>Checklist section</th>'+project.formats.map(f=>`<th>${esc(f)}</th>`).join('')+'<th>Eligible</th><th>Copies/card</th><th>Anchor</th><th>Page</th><th></th></tr>';
+  $('oddsHead').innerHTML='<tr><th>Parallel</th><th>Checklist section</th>'+project.formats.map(f=>`<th>${esc(f)}</th>`).join('')+'<th>Copies/card</th><th>Anchor</th><th></th></tr>';
   const term=$('oddsFilter').value.toLowerCase();
-  $('oddsRows').innerHTML=project.rows.filter(r=>r.name.toLowerCase().includes(term)).map(r=>`<tr><td><input data-row="${esc(r.id)}" data-field="name" value="${esc(r.name)}" aria-label="Parallel name"></td><td><select aria-label="Checklist section for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="familyId"><option value="">Unmatched</option>${project.families.map(f=>`<option value="${esc(f.id)}" ${f.id===r.familyId?'selected':''}>${esc(f.name)}</option>`).join('')}</select>${!r.familyId&&r.ambiguous?'<br><span class="bad">Ambiguous name — assign a section or add an alias.</span>':''}</td>${r.odds.map((o,i)=>`<td><input data-row="${esc(r.id)}" data-odd="${i}" value="${esc(o)}" aria-label="${esc(project.formats[i])} odds for ${esc(r.name)}"></td>`).join('')}<td><input type="number" min="1" step="1" placeholder="Section" aria-label="Eligible cards for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="eligible" value="${r.eligible??''}"></td><td><input type="number" min="1" step="1" aria-label="Copies per card for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="serial" value="${r.serial??''}"></td><td><input type="checkbox" data-row="${esc(r.id)}" data-field="anchor" ${r.anchor?'checked':''} aria-label="Use ${esc(r.name)} as anchor"></td><td>${esc(r.page||'Manual')}${r.referenceBoxOdds?.length?`<br><small>Box odds (reference only): ${esc(r.referenceBoxOdds.join(', '))}</small>`:''}</td><td><button class="remove" data-remove-row="${esc(r.id)}" aria-label="Remove odds row">×</button></td></tr>`).join('');
-  readOnly('oddsRows');
+  $('oddsRows').innerHTML=project.rows.filter(r=>r.name.toLowerCase().includes(term)).map(r=>`<tr><td><input data-row="${esc(r.id)}" data-field="name" value="${esc(r.name)}" aria-label="Parallel name">${r.eligible?`<br><small>Eligible: ${esc(r.eligible)} cards (overrides section count)</small>`:''}${r.referenceBoxOdds?.length?`<br><small>Box odds (reference only): ${esc(r.referenceBoxOdds.join(', '))}</small>`:''}</td><td><select aria-label="Checklist section for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="familyId"><option value="">Unmatched</option>${project.families.map(f=>`<option value="${esc(f.id)}" ${f.id===r.familyId?'selected':''}>${esc(f.name)}</option>`).join('')}</select>${!r.familyId&&r.ambiguous?'<br><span class="bad">Ambiguous name — assign a section or add an alias.</span>':''}</td>${r.odds.map((o,i)=>`<td><input data-row="${esc(r.id)}" data-odd="${i}" value="${esc(o)}" aria-label="${esc(project.formats[i])} odds for ${esc(r.name)}"></td>`).join('')}<td><input type="number" min="1" step="1" aria-label="Copies per card for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="serial" value="${r.serial??''}"></td><td><input type="checkbox" data-row="${esc(r.id)}" data-field="anchor" ${r.anchor?'checked':''} aria-label="Use ${esc(r.name)} as anchor"></td><td><button class="remove" data-remove-row="${esc(r.id)}" aria-label="Remove odds row">×</button></td></tr>`).join('');
+  readOnly('oddsRows','odds');
 }
 function recalculate(){
   fit=frozenSnapshot?structuredClone(frozenSnapshot):calculate(project);
   project.formats.forEach((_,i)=>{const range=fit.packRange?.[i];const rangeTxt=range&&range.anchors>1?` · ${range.anchors} anchors imply ${fmt(range.min)}–${fmt(range.max)} packs (median used)`:'';$(`estimate${i}`).textContent=fit.packTotals?`${project.packTotals[i]!==null?'Entered':fit.methodUsed==='median'?'Median':'Fitted'}: ${fmt(fit.packTotals[i])} packs${fit.formatChecks[i].boxes!==null?' · ≈ '+fmt(fit.formatChecks[i].boxes)+' boxes':''}${rangeTxt}${fit.formatChecks[i].boundaryZero?' · nonnegative-boundary allocation: the anchors do not pin this format, so it solved to zero. This is not evidence the format has no cards.':''}`:'Needs an independent anchor or entered pack total';});
   fit.formatChecks.forEach((check,i)=>{$(`configCheck${i}`).textContent=check.cardsPerPack?`Listed odds sum to ≈ ${fmt(check.listedCardsPerPack)} cards/pack; declared ${check.cardsPerPack}. Rounded or incomplete odds can differ. This is a check, not an additional production anchor.`:'';});
+  const auto=!frozenSnapshot&&project.packTotals.some(v=>v!==null&&v!==undefined)?calculate({...project,packTotals:project.packTotals.map(()=>null)}):null;
+  project.formats.forEach((_,i)=>{const el=$(`packWarn${i}`);if(!el)return;const e=project.packTotals[i],a=auto?.hasEstimate?auto.packTotals?.[i]:null;el.textContent=e!=null&&a>0&&Math.abs(e/a-1)>0.10?`Entered total differs from the anchors' ${fmt(a)} packs by ${fmt(Math.abs(e/a-1)*100)}%. Check for a typo.`:'';});
   const unmatched=project.rows.filter(r=>!r.familyId).length;
   const status=$('fitStatus');
   status.className='fit-status'+(fit.provisional||!fit.hasEstimate?' warning':'');
@@ -102,10 +126,10 @@ function recalculate(){
   $('anchors').innerHTML=project.rows.filter(r=>r.serial>0).map(r=>{
     const d=fit.diagnostics.find(d=>d.id===r.id),family=project.families.find(f=>f.id===r.familyId),profile=anchorProfile(r,family);
     const known=(r.eligible??family?.count)*r.serial;
-    return `<tr><td><strong>${esc(r.name)}</strong><br>${esc(profile.kind)}<br><small>${esc(profile.reason)}</small>${r.serialSource?`<br><small>Numbering: ${esc(r.serialSource)}</small>`:''}</td><td>${Number.isFinite(known)?fmt(known):'Match section'}</td><td>${fmt(d?.predicted)}</td><td>${fmt(d?.impliedEligible)}</td><td class="${d?.error>0.05?'bad':'good'}">${d?.error!==null&&d?.error!==undefined?fmt(d.error*100)+'%':'—'}</td><td><input type="number" min="0" max="1000" step="any" data-anchor-weight="${esc(r.id)}" value="${r.weight??''}" placeholder="${profile.defaultWeight}" aria-label="Anchor weight for ${esc(r.name)}"><small>Default ${profile.defaultWeight}${r.weight!==null&&r.weight!==undefined?' · custom':''}</small></td><td>${influence(d?.precisionFactor)}</td><td>${influence(d?.effectiveWeight)}${d?.downweighted?'<br><span class="bad">Auto reduced</span>':''}${d?.participation==='excluded-from-median'?'<br><span class="bad">Excluded: infeasible implied pool</span>':''}</td><td><input data-anchor-note="${esc(r.id)}" value="${esc(r.weightNote||'')}" maxlength="2000" placeholder="Why you trust or question these odds" aria-label="Source concern for ${esc(r.name)}"></td><td><input type="checkbox" data-anchor="${esc(r.id)}" ${r.anchor?'checked':''} aria-label="Use anchor ${esc(r.name)}"></td></tr>`;
+    return `<tr><td><strong>${esc(r.name)}</strong><br>${esc(profile.kind)}</td><td>${Number.isFinite(known)?fmt(known):'Match section'}</td><td>${fmt(d?.predicted)}</td><td>${fmt(d?.impliedEligible)}</td><td class="${d?.error>0.05?'bad':'good'}">${d?.error!==null&&d?.error!==undefined?fmt(d.error*100)+'%':'—'}</td><td><input type="number" min="0" max="1000" step="any" data-anchor-weight="${esc(r.id)}" value="${r.weight??''}" placeholder="${profile.defaultWeight}" aria-label="Anchor weight for ${esc(r.name)}"><small>Default ${profile.defaultWeight}${r.weight!==null&&r.weight!==undefined?' · custom':''}</small></td><td>${influence(d?.precisionFactor)}</td><td>${influence(d?.effectiveWeight)}${d?.downweighted?'<br><span class="bad">Auto reduced</span>':''}${d?.participation==='excluded-from-median'?'<br><span class="bad">Excluded: infeasible implied pool</span>':''}</td><td><input data-anchor-note="${esc(r.id)}" value="${esc(r.weightNote||'')}" maxlength="2000" placeholder="Why you trust or question these odds" aria-label="Source concern for ${esc(r.name)}"></td><td><input type="checkbox" data-anchor="${esc(r.id)}" ${r.anchor?'checked':''} aria-label="Use anchor ${esc(r.name)}"></td></tr>`;
   }).join('')||'<tr><td colspan="11">No numbered anchors yet. Match a Superfractor row or enter verified copies per card in the odds table.</td></tr>';
   $('exportAnchors').disabled=!fit.hasEstimate;
-  readOnly('oddsRows');readOnly('anchors');permissions();
+  readOnly('oddsRows','odds');readOnly('anchors','anchors');permissions();
   renderResults();
 }
 function filteredResults(){const q=$('filter').value.toLowerCase().trim();return fit.results.filter(r=>!q||[r.name,r.family,...(project.families.find(f=>f.id===r.familyId)?.cards||[]).map(c=>c.id+' '+c.description)].some(v=>v.toLowerCase().includes(q)));}
@@ -118,7 +142,7 @@ function renderResults(){
   $('resultHead').innerHTML=cardView?'<tr><th>Card number</th><th>Checklist entry / parallel</th>'+project.formats.map(f=>`<th>${esc(f)} copies/card</th>`).join('')+'<th>Est. copies/card</th><th>Known numbering</th></tr>':'<tr><th>Parallel / card family</th><th>Eligible cards</th>'+project.formats.map(f=>`<th>${esc(f)} copies</th>`).join('')+'<th>Total copies</th><th>Avg. copies/card</th><th>Known numbering</th></tr>';
   $('results').innerHTML=visible.map(entry=>{
     if(cardView){const {r,card}=entry;return `<tr><td>${esc(card.id)}</td><td><strong>${esc(card.description)}</strong><br>${esc(r.name)} · ${esc(r.family)}</td>${project.formats.map((_,i)=>`<td>${fmt(r.byFormat?r.byFormat[i]/r.count:null)}</td>`).join('')}<td>${fmt(r.perCard)}</td><td>${r.serial?' /'+fmt(r.serial):'Unnumbered / unknown'}</td></tr>`;}
-    const r=entry;return `<tr><td><strong>${esc(r.name)}</strong><br><span>${esc(r.family)} · source p.${esc(r.page||'manual')}</span>${r.issue?`<br><span class="bad">${esc(r.issue)}</span>`:''}</td><td>${r.count??'—'}</td>${project.formats.map((_,i)=>`<td>${fmt(r.byFormat?.[i])}</td>`).join('')}<td>${fmt(r.total)}</td><td>${fmt(r.perCard)}</td><td>${r.serial?' /'+fmt(r.serial):'Unnumbered / unknown'}</td></tr>`;
+    const r=entry;return `<tr><td><strong>${esc(r.name)}</strong>${r.issue?`<br><span class="bad">${esc(r.issue)}</span>`:''}</td><td>${r.count??'—'}</td>${project.formats.map((_,i)=>`<td>${fmt(r.byFormat?.[i])}</td>`).join('')}<td>${fmt(r.total)}</td><td>${fmt(r.perCard)}</td><td>${r.serial?' /'+fmt(r.serial):'Unnumbered / unknown'}</td></tr>`;
   }).join('')||`<tr><td colspan="20">No matching ${cardView?'card identities':'parallel rows'}. ${cardView?'Card view requires an extracted identity for every eligible card.':''}</td></tr>`;
   $('resultCount').textContent=`${entries.length.toLocaleString()} ${cardView?'card estimates':'parallel rows'}`;
   $('pageLabel').textContent=`Page ${resultPage+1} of ${pages}`;$('prevPage').disabled=resultPage===0;$('nextPage').disabled=resultPage>=pages-1;
@@ -162,12 +186,27 @@ document.addEventListener('change',event=>{
   if(el.dataset.anchorWeight){const r=project.rows.find(r=>r.id===el.dataset.anchorWeight);if(!el.checkValidity()){notice('Use an anchor weight from 0 to 1000. The previous value was kept.');recalculate();return;}r.weight=el.value===''?null:Number(el.value);recalculate();}
   if(el.dataset.anchorNote){project.rows.find(r=>r.id===el.dataset.anchorNote).weightNote=el.value.slice(0,2000);}
   if(el.dataset.anchor){project.rows.find(r=>r.id===el.dataset.anchor).anchor=el.checked;renderOdds();recalculate();}
-  if(el.dataset.config){if(!el.checkValidity()){notice('Box configuration values must be positive whole numbers.');render();return;}const name=project.formats[+el.dataset.formatIndex];const existing=project.formatConfigs&&Object.hasOwn(project.formatConfigs,name)?project.formatConfigs[name]:{};project.formatConfigs={...project.formatConfigs,[name]:{...existing,[el.dataset.config]:el.value===''?null:Number(el.value),source:'User-entered product configuration'}};recalculate();}
-  if(el.dataset.formatName!==undefined){const name=el.value.trim();if(!name||project.formats.some((f,i)=>i!==+el.dataset.formatName&&f===name)){notice('Use a unique, nonempty pack format name.');render();return;}const old=project.formats[+el.dataset.formatName];if(old!==name&&project.formatConfigs&&Object.hasOwn(project.formatConfigs,old)){project.formatConfigs={...project.formatConfigs,[name]:project.formatConfigs[old]};delete project.formatConfigs[old];}project.formats[+el.dataset.formatName]=name;render();}
-  if(el.dataset.pack!==undefined){if(!el.checkValidity()){notice('Pack totals must be nonnegative numbers. The previous value was kept.');render();return;}project.packTotals[+el.dataset.pack]=el.value===''?null:Number(el.value);recalculate();}
+  if(el.dataset.config){if(!el.checkValidity()){notice('Box configuration values must be positive whole numbers.');render();return;}const name=project.formats[+el.dataset.formatIndex];const existing=project.formatConfigs&&Object.hasOwn(project.formatConfigs,name)?project.formatConfigs[name]:{};project.formatConfigs={...project.formatConfigs,[name]:{...existing,[el.dataset.config]:el.value===''?null:Number(el.value),source:/^Odds PDF column:/.test(existing.source||'')?existing.source.split(' · ')[0]+' · user-entered box configuration':'User-entered product configuration'}};recalculate();}
+  if(el.dataset.formatName!==undefined){renameFormat(+el.dataset.formatName,el.value);}
+  if(el.dataset.formatChoice!==undefined){const i=+el.dataset.formatChoice;if(el.value==='__other'){render();return;}renameFormat(i,el.value);}
 });
+function renameFormat(i,name){name=String(name||'').trim();if(!name||project.formats.some((f,j)=>j!==i&&f===name)){notice('Use a unique, nonempty pack format name.');render();return false;}
+  const old=project.formats[i];if(old===name)return true;const cfg=project.formatConfigs&&Object.hasOwn(project.formatConfigs,old)?{...project.formatConfigs[old]}:{};
+  if(!cfg.source)cfg.source='Odds PDF column: '+old;const next={...project.formatConfigs};delete next[old];next[name]=cfg;project.formatConfigs=next;project.formats[i]=name;render();return true;}
 document.addEventListener('click',e=>{
-  if(!canEdit()||busy)return;const format=e.target.closest('[data-remove-format]');if(format){const i=+format.dataset.removeFormat;if(project.formatConfigs)delete project.formatConfigs[project.formats[i]];project.formats.splice(i,1);project.packTotals.splice(i,1);project.rows.forEach(r=>r.odds.splice(i,1));project.allowScenario=false;render();return;}
+  if(!canEdit()||busy)return;const t=e.target;
+  const le=t.closest?.('[data-lock-edit]'),ld=t.closest?.('[data-lock-done]'),lc=t.closest?.('[data-lock-cancel]');
+  if(le){const k=le.dataset.lockEdit;if(Object.values(locks).some(Boolean))return;lockSnapshot=structuredClone(project);locks[k]=true;render();return;}
+  if(ld){locks[ld.dataset.lockDone]=false;lockSnapshot=null;render();return;}
+  if(lc){if(lockSnapshot)project=lockSnapshot;locks[lc.dataset.lockCancel]=false;lockSnapshot=null;render();notice('Changes in that section were discarded.');return;}
+  const pe=t.closest?.('[data-pack-edit]'),ps=t.closest?.('[data-pack-save]'),pc=t.closest?.('[data-pack-cancel]'),pr=t.closest?.('[data-pack-revert]');
+  if(pe){packEdit.add(+pe.dataset.packEdit);render();return;}
+  if(pc){packEdit.delete(+pc.dataset.packCancel);render();return;}
+  if(pr){if(!confirm('Revert this pack total to the value implied by the anchors?'))return;project.packTotals[+pr.dataset.packRevert]=null;render();return;}
+  if(ps){const i=+ps.dataset.packSave,input=$(`pack${i}`);if(!input||!input.checkValidity()||(input.value!==''&&!(Number(input.value)>=0))){notice('Pack totals must be nonnegative numbers. The previous value was kept.');return;}project.packTotals[i]=input.value===''?null:Number(input.value);packEdit.delete(i);render();return;}
+  const fu=t.closest?.('[data-format-use]');if(fu){renameFormat(+fu.dataset.formatUse,fu.dataset.formatGuess);return;}
+  const acc=t.closest?.('[data-accept-alias]');if(acc){if(!locks.odds)return;project.aliases=[...(project.aliases||[]),{from:acc.dataset.acceptAlias,to:acc.dataset.acceptTo}];rematch();render();notice(`Linked “${acc.dataset.acceptAlias}” rows to their checklist section.`);return;}
+  const format=t.closest('[data-remove-format]');if(format){const i=+format.dataset.removeFormat;if(!confirm(`Remove the “${project.formats[i]}” format? Its odds column is deleted from every row.`))return;if(project.formatConfigs)delete project.formatConfigs[project.formats[i]];project.formats.splice(i,1);project.packTotals.splice(i,1);project.rows.forEach(r=>r.odds.splice(i,1));project.allowScenario=false;render();return;}
   const family=e.target.closest('[data-remove-family]');const row=e.target.closest('[data-remove-row]');
   if(family){const fid=family.dataset.removeFamily;project.families=project.families.filter(f=>f.id!==fid);project.rows.forEach(r=>{if(r.familyId===fid){r.familyId='';delete r.familyIdManual;}});if(project.aliases)project.aliases=project.aliases.filter(a=>a.to!==fid);render();}
   if(row){project.rows=project.rows.filter(r=>r.id!==row.dataset.removeRow);renderOdds();recalculate();}

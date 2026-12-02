@@ -501,15 +501,21 @@
       "sport": "baseball",
       "code": "",
       "riskLevel": "medium",
-      "status": "approval_required",
+      "status": "failed",
       "recommendedAction": "Create approval task: inspect source checklist, import into Baseball source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-11-30T16:57:04.454Z"
+      "updatedAt": "2026-12-02T16:57:04.213Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026 Topps Gilded Collection Baseball but it failed. Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
+      "autoExecutedAt": "2026-12-02T16:57:04.213Z"
     },
     {
       "id": "source_watch|basketball|2025-26 topps stadium club basketball",
@@ -833,7 +839,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-01T16:57:04.601Z"
+      "updatedAt": "2026-12-02T16:57:04.213Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2027,6 +2033,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1796230837798_alert",
+      "ts": "2026-12-02T16:57:04.213Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796230837091",
+      "ts": "2026-12-02T16:57:04.213Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Topps Gilded Collection Baseball -> failed (Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "validated",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796230837091",
+      "ts": "2026-12-02T16:57:04.213Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Topps Gilded Collection Baseball: Checklist sheet write failed. Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
+      "status": "failed",
+      "product": "2026 Topps Gilded Collection Baseball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796230831772",
+      "ts": "2026-12-02T16:57:04.213Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1796144469119_alert",
       "ts": "2026-12-01T16:57:04.601Z",
       "type": "admin_alert",
@@ -2785,52 +2831,12 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1794330102091_alert",
-      "ts": "2026-11-10T16:57:05.347Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794330099352",
-      "ts": "2026-11-10T16:57:05.347Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 8 actionable from 10 checked. PRV: 0 actionable from 0 checked. PRV sync: failed. Auto actions: 1 run. 2026 Panini Impeccable WNBA Basketball -> failed (No mapped checklist source for this year.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "needs_review",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794330099350",
-      "ts": "2026-11-10T16:57:05.347Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026 Panini Impeccable WNBA Basketball: Checklist sheet write failed. No mapped checklist source for this year.",
-      "status": "failed",
-      "product": "2026 Panini Impeccable WNBA Basketball",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794330094881",
-      "ts": "2026-11-10T16:57:05.347Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync failed",
-      "detail": "Scheduled PRV JSON sync returned a review response.",
-      "status": "failed",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-01T16:57:04.601Z",
+    "generated_at": "2026-12-02T16:57:04.213Z",
     "checked": {
       "checklist_count": 0,
       "prv_count": 0,
@@ -2842,7 +2848,7 @@
     "completed": [],
     "needs_admin": [],
     "blocked": [
-      "2025-26 Topps Five Star Basketball -> failed: Timeout: https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
+      "2026 Topps Gilded Collection Baseball -> failed: Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
       "Checklist watch failed: Timeout: https://www.checklistcenter.com/",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
@@ -8130,7 +8136,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-01T17:01:09.189Z",
+  "saved_at": "2026-12-02T17:00:37.851Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

@@ -331,6 +331,8 @@ function doPost(e) {
 
     if (action === "productManagerList") return json_(pmList_(body));
     if (action === "productManagerDetail") return json_(pmDetail_(body));
+    if (action === "hermesReport") return json_(hermesReport_(body));
+    if (action === "hermesLog") return json_(hermesLog_(body));
 
     if (action === "sourceWatch") return json_(runSourceWatch_(body.mode || ""));
 

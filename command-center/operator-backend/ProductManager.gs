@@ -124,11 +124,14 @@ function pmSaveSnapshot_(snapshot) {
 function pmList_(body) {
   requireOperatorKey_(body.key); // Before validation, cache, private storage, or source access.
   pmInput_(body);
-  return pmPage_(pmReadSnapshot_(),body);
+  var snapshot=pmReadSnapshot_();
+  if (typeof hermesInventory_==="function") snapshot.hermes=hermesInventory_();
+  return pmPage_(snapshot,body);
 }
 function pmDetail_(body) {
   requireOperatorKey_(body.key);
   var input=pmInput_(body), snapshot=pmReadSnapshot_();
+  if (typeof hermesInventory_==="function") snapshot.hermes=hermesInventory_();
   var row=pmInventory_(snapshot).find(function(r){return r.id===input.id;});
   if (!row) return {ok:false,error:"Product not found in the current inventory."};
   // Details use the same observed inventory, not an unbounded live card query.

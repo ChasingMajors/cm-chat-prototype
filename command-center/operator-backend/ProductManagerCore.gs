@@ -52,10 +52,29 @@ function pmInventory_(snapshot, now) {
     var target=matches[0]; target.match="Unique exact name, year, and normalized sport across sources";
     matches.slice(1).forEach(function(g){Object.keys(totals).forEach(function(k){target.refs[k]=target.refs[k].concat(g.refs[k]);}); groups.delete(g.id);});
   });
+  // Hermes-tracked new releases (announced before any CV/D1/PRV data exists). They join an existing
+  // product by exact sport+code, or by a unique exact sport+year+name; otherwise they appear as their own row.
+  var nameIndex = new Map();
+  groups.forEach(function(g) {
+    var e=g.refs.json[0] || g.refs.prv[0] || g.refs.d1[0];
+    var name=pmText_(e.DisplayName || e.displayName).toLowerCase().replace(/\s+/g," ");
+    if (!name || !pmYear_(e)) return;
+    var k=pmSportKey_(e.sport)+"|"+pmYear_(e)+"|"+name;
+    nameIndex.set(k, nameIndex.has(k) ? null : g);
+  });
+  (Array.isArray(snapshot.hermes) ? snapshot.hermes : []).forEach(function(h) {
+    if (!h || typeof h!=="object" || Array.isArray(h)) return;
+    var code=pmText_(h.Code || h.code), name=pmText_(h.DisplayName || h.displayName).toLowerCase().replace(/\s+/g," ");
+    if (!code || !name) return;
+    var key=pmKey_(h.sport, code), byName=nameIndex.get(pmSportKey_(h.sport)+"|"+pmYear_(h)+"|"+name);
+    var target=groups.get(key) || byName;
+    if (target) { target.hermes=h; return; }
+    groups.set(key, {id:key, refs:{json:[], d1:[], prv:[]}, hermes:h});
+  });
   return Array.from(groups.values()).map(function(group) {
     var refs = group.refs;
     var all = [].concat(refs.json, refs.d1, refs.prv);
-    var first = refs.json[0] || refs.prv[0] || refs.d1[0];
+    var first = refs.json[0] || refs.prv[0] || refs.d1[0] || group.hermes;
     var code = pmText_(first.Code || first.code);
     var product = pmText_(first.DisplayName || first.displayName || first.product) || code || "Unidentified product";
     var sport = pmSport_(first.sport);
@@ -112,6 +131,7 @@ function pmInventory_(snapshot, now) {
     if (!prvSync && pvCurrent && pvFact && pvFact.flagged_records > 0 && p > 0) prvStatus = "Partial";
     // No source provides a reliable full-completeness certificate. Positive
     // counts alone intentionally never produce Complete.
+    if (group.hermes && !all.length) issue("hermes", "New release tracked by Hermes; waiting for the checklist.");
     if (cvStatus === "Missing") issue("missing", "No CV card records found in the checked sources.");
     if (prvStatus === "Missing") issue("missing", "No published PRV rows found.");
     Object.keys(sources).forEach(function(k) {
@@ -126,12 +146,13 @@ function pmInventory_(snapshot, now) {
     var prvCount=p===null && !refs.prv.length && pReliable ? 0 : p;
     return {
       id:group.id, code:code, product:product, sport:sport, year:pmYear_(first), manufacturer:pmText_(first.manufacturer),
-      search_text:all.map(function(e){return [e.Code,e.code,e.DisplayName,e.displayName,e.manufacturer,e.year].map(pmText_).join(" ");}).join(" ").toLowerCase(),
+      search_text:all.concat(group.hermes?[group.hermes]:[]).map(function(e){return [e.Code,e.code,e.DisplayName,e.displayName,e.manufacturer,e.year].map(pmText_).join(" ");}).join(" ").toLowerCase(),
       cv_count:count, cv_source:countSource, cv_status:cvStatus, prv_count:prvCount, prv_source:refs.prv.length?"JSON":prvCount===0?"Missing":null, prv_status:prvStatus,
       cv_json_count:j===null && !refs.json.length && jReliable?0:j,
       d1_count:d===null && !refs.d1.length && dReliable?0:d, cv_parallel_count:fact ? pmCount_(fact.parallels) : null,
       cv_present:(d !== null && d > 0) || (j !== null && j > 0), prv_present:p !== null && p > 0,
-      attention:issues.length > 0 || cvStatus === "Partial" || prvStatus === "Partial",
+      attention:!(group.hermes && !all.length) && (issues.length > 0 || cvStatus === "Partial" || prvStatus === "Partial"),
+      hermes:group.hermes ? {stage:pmText_(group.hermes.stage), tracked_since:pmText_(group.hermes.first_seen), needs:pmCount_(group.hermes.needs_count)} : null,
       issues:issues, refs:refs, identity_match:group.match || "Exact product identifier and normalized sport", cv_fact:fact || null, prv_fact:pvFact || null
     };
   });

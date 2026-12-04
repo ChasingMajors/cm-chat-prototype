@@ -21,12 +21,12 @@
   const fields=['q','year','manufacturer','filter'];
   const drafts=new Map();
   let key='',state,controller,revision=0,searchTimer,list,detail;
-  let recent=new Map(), sportInventory;
+  let recent=new Map(), sportInventory, hermes=null;
   const pending=()=>[...drafts.values()].some(d=>d.dirty);
   function message(value,error=false){ $('message').textContent=value;$('message').className=error?'error':''; }
   function readState(){
     const p=new URLSearchParams(location.search);
-    state={sport:p.get('sport')||'Baseball',sort:p.get('sort')||'product',direction:p.get('direction')||'asc',page:Number(p.get('page'))||1,id:p.get('id')||'',tab:p.get('tab')||'overview'};
+    state={sport:p.get('sport')||'Baseball',sort:p.get('sort')||'product',direction:p.get('direction')||'asc',page:Number(p.get('page'))||1,id:p.get('id')||'',tab:p.get('tab')||'overview',view:p.get('view')==='hermes'?'hermes':''};
     if(!tabs.some(t=>t[0]===state.tab))state.tab='overview';
     for(const f of fields)state[f]=p.get(f)||'';
   }
@@ -43,11 +43,11 @@
     try{sessionStorage.removeItem(keyName);}catch{}
     controller?.abort();revision++;clearTimeout(searchTimer);
     for(const dialog of document.querySelectorAll('dialog'))dialog.close();
-    for(const id of ['rows','detail-content','summary','sports','workspace-tabs','detail-name','detail-meta','page-info','freshness','source-notice','year','manufacturer'])$(id).replaceChildren();
+    hermes=null;for(const id of ['hermes-summary','hermes-content','rows','detail-content','summary','sports','workspace-tabs','detail-name','detail-meta','page-info','freshness','source-notice','year','manufacturer'])$(id).replaceChildren();
     $('dashboard').hidden=$('logout').hidden=true;$('login').hidden=$('page-header').hidden=false;$('key').value='';$('key').focus();message('');
   }
   async function request(action,payload={},signal){
-    if(!['productManagerList','productManagerDetail'].includes(action))throw Error('Unsupported read action.');
+    if(!['productManagerList','productManagerDetail','hermesLog'].includes(action))throw Error('Unsupported read action.');
     const response=await fetch(endpoint+'?requestId='+crypto.randomUUID(),{
       method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key,...payload}),signal
     });
@@ -100,7 +100,7 @@
       action.append(btn('Manage',()=>navigate({id:row.id,tab:'overview'})));
       tr.append(name,el('td',row.sport),el('td',row.year||'—'),el('td',count(row.cv_json_count),'count'),
         el('td',count(row.d1_count),'count'),cv,el('td',count(row.prv_count),'count'),prv,
-        el('td',time(row.last_updated)),el('td',time(row.last_verified)),el('td',row.hermes_status||'—'),action);
+        el('td',time(row.last_updated)),el('td',time(row.last_verified)),el('td',row.hermes_status||(row.hermes?.stage?row.hermes.stage.replaceAll('_',' '):'—')),action);
       return tr;
     }));
     const notices=Object.entries(data.sources).flatMap(([name,source])=>!source?.ok?[name.toUpperCase()+': '+(source?.error||'Unavailable')]:[]);
@@ -235,6 +235,19 @@
     const valid=()=>operation===revision;
     $('dashboard').setAttribute('aria-busy','true');message(state.id?'Loading product…':'Loading inventory…');
     try{
+      if(force||!hermes||Date.now()-hermes.loadedAt>60_000){
+        hermes={loadedAt:Date.now(),data:await request('hermesLog',{runs:40},signal).catch(()=>null)};
+        if(!valid())return;
+      }
+      if(state.view==='hermes'){
+        $('login').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;$('key').value='';
+        $('list').hidden=true;$('detail').hidden=true;$('page-header').hidden=true;$('hermes').hidden=false;
+        if(hermes.data)PMHermes.render($('hermes-content'),hermes.data,{openProduct:p=>navigate({view:'',id:(p.sport||'')+'|'+p.code,tab:'overview',sport:p.sport||state.sport})});
+        else $('hermes-content').replaceChildren(el('p','The Hermes log is not available yet. It appears after the backend update and Hermes’s first check.','notice'));
+        if(valid())message('');return;
+      }
+      $('hermes').hidden=true;
+      if(hermes.data)PMHermes.summary($('hermes-summary'),hermes.data,()=>navigate({view:'hermes',id:''}));else $('hermes-summary').replaceChildren();
       if(force||list?.cacheKey!==cacheKey){
         if(force||!list)recent=await PMProductionData.activity(signal).catch(()=>new Map());
         const data=await loadInventory(input,signal,force);

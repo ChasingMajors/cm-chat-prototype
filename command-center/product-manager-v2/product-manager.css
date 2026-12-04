@@ -128,3 +128,19 @@ dialog input,dialog select{max-width:100%}
 .workspace-nav a{white-space:nowrap}
 @media(max-width:680px){main{padding-top:24px}.workspace{padding:14px}#filters{padding:14px}#filters label{flex:1 1 125px}.editor-tools .primary{margin-left:0}}
 @media(max-width:540px){.brand-mark,.breadcrumb{display:none}.topbar{gap:12px}.topbar .legacy{font-size:12px}}
+
+/* Hermes */
+.hermes-card{padding:20px 24px;margin-bottom:18px;display:grid;gap:12px}
+.hermes-head{display:flex;align-items:baseline;gap:12px}.hermes-head h2{font-size:20px}
+.hermes-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hermes-stats .metric{background:var(--soft);box-shadow:none;padding:12px 14px}
+.hermes-stats .metric.alert strong{color:var(--red)}
+.hermes-sources{display:flex;flex-wrap:wrap;gap:6px}
+.hermes-card .primary{justify-self:start}
+.hermes-title{margin-bottom:14px}
+.hermes-section{padding:22px 26px;margin-bottom:16px}.hermes-section h3{margin-bottom:10px}
+.hermes-needs{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hermes-needs li{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.hermes-alert{color:var(--red)}
+.hermes-run{border-top:1px solid var(--line);padding:10px 0}.hermes-run summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hermes-run ul{margin:8px 0 0;padding-left:20px;font-size:13px;color:var(--muted)}
+.hermes-section .table-wrap{border:1px solid var(--line);border-radius:12px}

@@ -98,3 +98,29 @@ test('owner budget status reads cached progress without scanning or approving D1
  x.ScriptApp={getProjectTriggers:()=>[{getHandlerFunction:()=> 'productManagerRefresh'}]};x.Logger={log(){}};
  const r=x.productManagerReadBudgetStatus();assert.equal(r.approved_today,false);assert.equal(r.refresh_triggers,1);assert.equal(r.progress.prv_files_remaining,67);
 });
+
+test('Hermes-tracked new releases appear as their own rows and never duplicate existing products',()=>{
+  const s=snapshot();s.hermes=[{Code:'new_one',DisplayName:'2026 Topps New One Baseball',sport:'Baseball',year:'2026',manufacturer:'Topps',stage:'announced',first_seen:observed_at,needs_count:0},
+    {Code:'p',DisplayName:'2026 Topps Example Baseball',sport:'Baseball',year:'2026',stage:'checklist'},
+    {Code:'other_code',DisplayName:'2026 Topps Example Baseball',sport:'Baseball',year:'2026',stage:'odds'}];
+  const rows=inventory(s);assert.equal(rows.length,2);
+  const n=rows.find(r=>r.code==='new_one');assert.equal(n.cv_status,'Missing');assert.equal(n.prv_status,'Missing');assert.equal(n.attention,false);assert.equal(n.hermes.stage,'announced');assert.ok(n.issues.some(i=>i.kind==='hermes'));
+  const e=rows.find(r=>r.code==='p');assert.equal(e.hermes.stage,'odds');assert.equal(e.cv_count,10);
+});
+test('Hermes report needs its own key, sanitizes input, caps runs; the log needs the operator key',async()=>{
+  const x=vm.createContext({console});const src=await fs.readFile(new URL('../command-center/operator-backend/HermesLog.gs',import.meta.url),'utf8');
+  vm.runInContext(src,x);
+  const crypto=await import('node:crypto');const key='k'.repeat(40);x.HERMES_REPORT_KEY_SHA256=crypto.createHash('sha256').update(key).digest('hex');
+  x.Utilities={DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(_,t)=>[...crypto.createHash('sha256').update(t).digest()].map(b=>b>127?b-256:b)};
+  let stored=null;x.hermesStorage_=()=>({read:()=>stored,write:t=>{stored=t;}});
+  const cache=new Map();x.CacheService={getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)})};
+  x.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};
+  x.requireOperatorKey_=k=>{if(k!=='op')throw Error('Invalid operator key.');};
+  assert.throws(()=>x.hermesReport_({hermes_key:'wrong'.repeat(8),run:{started_at:observed_at}}),/Invalid Hermes key/);
+  const prod={code:'2026_topps_x_baseball',name:'2026 Topps X Baseball',sport:'Baseball',year:'2026',stage:'bogus',sources:[{name:'cc',url:'javascript:alert(1)'},{name:'cc',url:'https://www.checklistcenter.com/x/'}],checklist:{status:'found',url:'https://a.b/c.pdf'},needs:[{kind:'serial_review',text:'Check /50 vs 1/1'}]};
+  for(let i=0;i<250;i++)x.hermesReport_({hermes_key:key,products:[prod,{code:'bad code!',name:'x'}],run:{started_at:new Date(now+i*6*3600e3).toISOString(),checks:[{source:'topps',status:'blocked',detail:'Cloudflare'}],events:[{code:prod.code,kind:'found',text:'Announced'}]}});
+  const doc=JSON.parse(stored);assert.equal(doc.products.length,1);assert.equal(doc.products[0].stage,'announced');assert.equal(doc.products[0].sources.length,1);assert.equal(doc.runs.length,240);assert.equal(doc.runs[0].checks[0].status,'blocked');
+  assert.throws(()=>x.hermesLog_({key:'nope'}),/Invalid operator key/);
+  const log=x.hermesLog_({key:'op'});assert.equal(log.runs.length,40);assert.equal(log.products[0].needs[0].kind,'serial_review');
+  assert.equal(x.hermesInventory_()[0].Code,'2026_topps_x_baseball');
+});

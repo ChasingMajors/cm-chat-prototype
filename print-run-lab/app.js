@@ -344,7 +344,13 @@ async function refreshCatalog(){
   const sequence=++loadSequence;
   try{
     const next=await loadCatalog();if(sequence!==loadSequence)return;
-    catalog=next.projects;$('projects').replaceChildren(new Option('Choose a published project',''),...catalog.map(p=>new Option(p.title+' · provisional',p.id)));
+    catalog=next.projects;
+    // Newest year first, then sport, then product name; a disabled heading row starts each year.
+    const yearOf=t=>+((/(\d{4})/.exec(t)||[])[1]||0),sportOf=t=>((/\b(Baseball|Basketball|Football|Soccer|Hockey|Racing|Formula 1|Golf|Tennis|Wrestling|WWE|UFC)\b/i.exec(t)||[])[1]||'Other');
+    const sorted=[...catalog].sort((x,y)=>yearOf(y.title)-yearOf(x.title)||sportOf(x.title).localeCompare(sportOf(y.title))||x.title.localeCompare(y.title));
+    const opts=[new Option('Choose a product','')];let lastYear=null;
+    for(const p of sorted){const y=yearOf(p.title);if(y!==lastYear){const h=new Option('— '+(y||'Other')+' —','');h.disabled=true;opts.push(h);lastYear=y;}opts.push(new Option(p.title,p.id));}
+    $('projects').replaceChildren(...opts);
     if(selectedEntry)$('projects').value=selectedEntry.id;
     $('catalogNotice').textContent=catalog.length?catalog.length+' published project'+(catalog.length===1?'':'s')+'.':'No shared projects have been published yet. The Finest example is available above.';
     const requested=new URLSearchParams(location.search).get('project');if(requested&&!selectedEntry&&catalog.some(p=>p.id===requested))await selectPublished(requested);

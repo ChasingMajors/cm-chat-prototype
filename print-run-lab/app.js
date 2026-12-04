@@ -1,6 +1,6 @@
 import {applyFinestReference,finestConfigs,referenceSource} from './finest-reference.js';
 import {readPdf} from './pdf-reader.js';
-import {parseChecklist,parseOdds,matchFamilies,calculate,anchorProfile,csv} from './engine.js';
+import {parseChecklist,parseOdds,matchFamilies,calculate,anchorProfile,csv,parseRatio} from './engine.js';
 import {createOperatorClient} from '../command-center/operator-client.js';
 import {loadCatalog,loadPublished} from './published-projects.js';
 import {sanitizeProject} from './project-schema.js';
@@ -107,9 +107,34 @@ function renderOdds(){
   $('oddsRows').innerHTML=project.rows.filter(r=>r.name.toLowerCase().includes(term)).map(r=>`<tr><td><input data-row="${esc(r.id)}" data-field="name" value="${esc(r.name)}" aria-label="Parallel name">${r.eligible?`<br><small>Eligible: ${esc(r.eligible)} cards (overrides section count)</small>`:''}${r.referenceBoxOdds?.length?`<br><small>Box odds (reference only): ${esc(r.referenceBoxOdds.join(', '))}</small>`:''}</td><td><select aria-label="Checklist section for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="familyId"><option value="">Unmatched</option>${project.families.map(f=>`<option value="${esc(f.id)}" ${f.id===r.familyId?'selected':''}>${esc(f.name)}</option>`).join('')}</select>${!r.familyId&&r.ambiguous?'<br><span class="bad">Ambiguous name — assign a section or add an alias.</span>':''}</td><td><input type="number" min="1" step="1" aria-label="Copies per card for ${esc(r.name)}" data-row="${esc(r.id)}" data-field="serial" value="${r.serial??''}"></td><td><input type="checkbox" data-row="${esc(r.id)}" data-field="anchor" ${r.anchor?'checked':''} aria-label="Use ${esc(r.name)} as anchor"></td>${r.odds.map((o,i)=>`<td><input data-row="${esc(r.id)}" data-odd="${i}" value="${esc(o)}" aria-label="${esc(project.formats[i])} odds for ${esc(r.name)}"></td>`).join('')}<td><button class="remove" data-remove-row="${esc(r.id)}" aria-label="Remove odds row">×</button></td></tr>`).join('');
   readOnly('oddsRows','odds');
 }
+// Formats the anchors cannot separate: a format that solved to the zero boundary shares every one of its anchors with
+// other unpinned formats (usually at a fixed odds ratio), so the odds cannot split production between them.
+function inseparable(){
+  const out=new Map();if(!fit?.formatChecks)return out;
+  const rate=o=>{try{return parseRatio(o);}catch{return null;}};
+  const anchors=project.rows.filter(r=>r.anchor&&r.serial>0);
+  const has=(r,i)=>{const v=rate(r.odds[i]);return v!==null&&v>0;};
+  const pinned=i=>project.packTotals[i]!==null&&project.packTotals[i]!==undefined||anchors.some(r=>has(r,i)&&r.odds.every((_,j)=>j===i||!has(r,j)));
+  fit.formatChecks.forEach((c,z)=>{
+    if(!c.boundaryZero)return;
+    const mine=anchors.filter(r=>has(r,z));
+    const partners=project.formats.map((f,j)=>j).filter(j=>j!==z&&!pinned(j)&&mine.some(r=>has(r,j)));
+    if(!partners.length)return;
+    const main=partners.reduce((a,b)=>mine.filter(r=>has(r,b)).length>mine.filter(r=>has(r,a)).length?b:a);
+    const ratios=mine.filter(r=>has(r,main)).map(r=>rate(r.odds[main])/rate(r.odds[z])).sort((a,b)=>a-b);
+    const ratio=ratios.length?ratios[ratios.length>>1]:null,fixed=ratios.length>=2&&ratios[ratios.length-1]/ratios[0]<=1.15;
+    out.set(z,{partners,main,ratio,fixed,spread:ratios.length?[ratios[0],ratios[ratios.length-1]]:null});
+    for(const j of partners){const e=out.get(j)||{sharesWith:[]};if(e.sharesWith){e.sharesWith.push(z);out.set(j,e);}}
+  });
+  return out;
+}
 function recalculate(){
   fit=frozenSnapshot?structuredClone(frozenSnapshot):calculate(project);
   project.formats.forEach((_,i)=>{const range=fit.packRange?.[i];const rangeTxt=range&&range.anchors>1?` · ${range.anchors} anchors imply ${fmt(range.min)}–${fmt(range.max)} packs (median used)`:'';$(`estimate${i}`).textContent=fit.packTotals?`${project.packTotals[i]!==null?'Entered':fit.methodUsed==='median'?'Median':'Fitted'}: ${fmt(fit.packTotals[i])} packs${fit.formatChecks[i].boxes!==null?' · ≈ '+fmt(fit.formatChecks[i].boxes)+' boxes':''}${rangeTxt}${fit.formatChecks[i].boundaryZero?' · nonnegative-boundary allocation: the anchors do not pin this format, so it solved to zero. This is not evidence the format has no cards.':''}`:'Needs an independent anchor or entered pack total';});
+  const split=inseparable();
+  split.forEach((v,i)=>{const el=$(`estimate${i}`);if(!el)return;
+    if(v.partners){const names=v.partners.map(j=>project.formats[j]).join(', ');el.textContent=v.fixed?`Not determinable from these odds. Every anchor sold in ${project.formats[i]} is also sold in ${names} at a nearly fixed odds ratio (${project.formats[i]} odds ≈ ${fmt(v.ratio)}× ${project.formats[v.main]} odds), so production cannot be split between them. Total copies for those parallels remain valid. Enter a known pack total with Edit Total Packs to split them.`:`The anchors disagree about ${project.formats[i]}: their ${project.formats[i]} odds range from ${fmt(v.spread[0])}× to ${fmt(v.spread[1])}× the ${project.formats[v.main]} odds, so no single pack total fits them all and the fit stopped at zero. This is not evidence the format has no cards. Check the anchors with large differences in Anchor checks below; a wrong serial or odds row usually causes this. Per-format splits with ${names} are unreliable until it is resolved, or enter a known pack total with Edit Total Packs.`;}
+    else el.textContent+=` · May include production of ${v.sharesWith.map(j=>project.formats[j]).join(', ')}, which these odds cannot separate from this format.`;});
   fit.formatChecks.forEach((check,i)=>{$(`configCheck${i}`).textContent=check.cardsPerPack?`Listed odds sum to ≈ ${fmt(check.listedCardsPerPack)} cards/pack; declared ${check.cardsPerPack}. Rounded or incomplete odds can differ. This is a check, not an additional production anchor.`:'';});
   const auto=!frozenSnapshot&&project.packTotals.some(v=>v!==null&&v!==undefined)?calculate({...project,packTotals:project.packTotals.map(()=>null)}):null;
   project.formats.forEach((_,i)=>{const el=$(`packWarn${i}`);if(!el)return;const e=project.packTotals[i],a=auto?.hasEstimate?auto.packTotals?.[i]:null;el.textContent=e!=null&&a>0&&Math.abs(e/a-1)>0.10?`Entered total differs from the anchors' ${fmt(a)} packs by ${fmt(Math.abs(e/a-1)*100)}%. Check for a typo.`:'';});
@@ -147,7 +172,8 @@ function renderResults(){
   $('resultCount').textContent=`${entries.length.toLocaleString()} ${cardView?'card estimates':'parallel rows'}`;
   $('pageLabel').textContent=`Page ${resultPage+1} of ${pages}`;$('prevPage').disabled=resultPage===0;$('nextPage').disabled=resultPage>=pages-1;
   $('resultsStatus').className='fit-status'+(fit.provisional||!fit.hasEstimate?' warning':'');
-  $('resultsStatus').textContent=fit.hasEstimate?(fit.provisional?'Best-fit estimates are shown below. Source disagreements and weight adjustments are documented in step 03.':'Estimated production is shown below, using the selected anchor weights.'):'Pack allocation is unresolved. See step 03 for the missing information or source-column correction needed.';
+  const split4=inseparable(),zero=[...split4.entries()].filter(([,v])=>v.partners);
+  $('resultsStatus').textContent=(fit.hasEstimate&&zero.length?`Per-format columns for ${[...new Set(zero.flatMap(([z,v])=>[z,...v.partners]))].map(j=>project.formats[j]).join(', ')} are not separately determinable from these odds; total copies remain valid for parallels whose odds keep a fixed ratio across those formats. `:'')+(fit.hasEstimate?(fit.provisional?'Best-fit estimates are shown below. Source disagreements and weight adjustments are documented in step 03.':'Estimated production is shown below, using the selected anchor weights.'):'Pack allocation is unresolved. See step 03 for the missing information or source-column correction needed.');
   $('resultNote').textContent=(fit.hasEstimate?fit.assumptions+' Autograph/memorabilia eligibility can vary by parallel. Known numbering is separate from the estimated checklist average.':'An unresolved allocation cannot establish separate format copies; enter a known pack total or add an independent anchor above.')+(cardView?' Card view omits sections with incomplete identities or differing eligibility counts; per-subject values assume equal production.':'');
   $('export').disabled=!fit.valid;$('exportCards').disabled=!fit.valid;
 }

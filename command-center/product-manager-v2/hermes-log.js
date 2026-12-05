@@ -56,6 +56,11 @@
     for(const p of rows){
       const tr=el('tr'), name=el('td'), a=el('a',p.name);a.href='#';a.onclick=e=>{e.preventDefault();openProduct?.(p);};
       name.append(a,el('div',[p.manufacturer,p.release_date?'Release '+p.release_date:''].filter(Boolean).join(' · '),'more'));
+      if(p.folder){
+        // Opens the product's PRV Source Library folder in Finder via the Mac mini's CM Folder Opener helper.
+        const f=el('a','Open folder','hermes-folder');f.href='cmfolder://open?path='+encodeURIComponent(p.folder);f.title=p.folder+' (opens in Finder on the Mac mini)';
+        name.append(f);
+      }
       if(p.needs?.length)name.append(el('div',p.needs.map(n=>NEED[n.kind]||'Check').join(', '),'more hermes-alert'));
       const st=el('td');st.append(chip(STAGE[p.stage]||p.stage,p.stage==='prv_held'?'sync-issue':p.stage==='prv_published'||p.stage==='done'?'complete':'partial'));
       const cvj=el('td',num(p.cv?.json_count),'count'), cvd=el('td',num(p.cv?.d1_count),'count');

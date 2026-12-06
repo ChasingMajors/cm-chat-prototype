@@ -61,6 +61,11 @@
         const f=el('a','Open folder','hermes-folder');f.href='cmfolder://open?path='+encodeURIComponent(p.folder);f.title=p.folder+' (opens in Finder on the Mac mini)';
         name.append(f);
       }
+      if(p.cv?.status!=='published'){
+        // Starts a single-product CV run on the Mac mini (run_product.py via the CM Folder Opener helper).
+        const u=el('a','Update CV','hermes-folder hermes-run');u.href='cmhermes://run?code='+encodeURIComponent(p.code);u.title='Publish this product to CV now from the checklist in its folder (Mac mini)';
+        name.append(u);
+      }
       if(p.needs?.length)name.append(el('div',p.needs.map(n=>NEED[n.kind]||'Check').join(', '),'more hermes-alert'));
       const st=el('td');st.append(chip(STAGE[p.stage]||p.stage,p.stage==='prv_held'?'sync-issue':p.stage==='prv_published'||p.stage==='done'?'complete':'partial'));
       const cvj=el('td',num(p.cv?.json_count),'count'), cvd=el('td',num(p.cv?.d1_count),'count');

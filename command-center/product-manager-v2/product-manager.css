@@ -145,3 +145,9 @@ dialog input,dialog select{max-width:100%}
 .hermes-run{border-top:1px solid var(--line);padding:10px 0}.hermes-run summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hermes-run ul{margin:8px 0 0;padding-left:20px;font-size:13px;color:var(--muted)}
 .hermes-section .table-wrap{border:1px solid var(--line);border-radius:12px}
+
+.hermes-worker{display:flex;align-items:center;gap:8px;margin:2px 0 12px}.hermes-worker.stale strong{color:var(--red)}
+.hermes-dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}.hermes-dot.busy{background:var(--accent);animation:hermes-pulse 1.4s ease-in-out infinite}.hermes-dot.bad{background:var(--red)}
+@keyframes hermes-pulse{50%{opacity:.35}}
+.hermes-live-sub{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.hermes-live-error td:first-child{box-shadow:inset 3px 0 0 var(--red)}.hermes-live-active td:first-child{box-shadow:inset 3px 0 0 var(--accent)}

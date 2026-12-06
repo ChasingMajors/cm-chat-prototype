@@ -597,21 +597,21 @@
       "sport": "football",
       "code": "",
       "riskLevel": "medium",
-      "status": "approval_required",
+      "status": "failed",
       "recommendedAction": "Create approval task: inspect source checklist, import into Football source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/",
       "createdAt": "2026-11-23T16:57:03.549Z",
-      "updatedAt": "2026-11-30T16:57:04.454Z",
+      "updatedAt": "2026-12-06T16:57:03.422Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
       "visualRunUrl": "",
       "repairProof": "Agent attempted repair for 2026 Panini Absolute Football but it failed. Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/",
-      "autoExecutedAt": "2026-11-23T16:57:03.549Z"
+      "autoExecutedAt": "2026-12-06T16:57:03.422Z"
     },
     {
       "id": "source_watch|soccer|2026 panini prizm black nwsl soccer",
@@ -857,7 +857,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-05T16:57:03.871Z"
+      "updatedAt": "2026-12-06T16:57:03.422Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2051,6 +2051,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1796576407187_alert",
+      "ts": "2026-12-06T16:57:03.422Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796576406913",
+      "ts": "2026-12-06T16:57:03.422Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Panini Absolute Football -> failed (Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "validated",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796576406912",
+      "ts": "2026-12-06T16:57:03.422Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Panini Absolute Football: Checklist sheet write failed. Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/",
+      "status": "failed",
+      "product": "2026 Panini Absolute Football",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1796576401163",
+      "ts": "2026-12-06T16:57:03.422Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1796489985866_alert",
       "ts": "2026-12-05T16:57:03.871Z",
       "type": "admin_alert",
@@ -2809,52 +2849,12 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1794761988860_alert",
-      "ts": "2026-11-15T16:57:03.541Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794761988482",
-      "ts": "2026-11-15T16:57:03.541Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 13 actionable from 20 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Bowman University Best Football -> failed (Checklist source or target changed. Preview again before writing.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "needs_review",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794761988481",
-      "ts": "2026-11-15T16:57:03.541Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026 Bowman University Best Football: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
-      "status": "failed",
-      "product": "2026 Bowman University Best Football",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1794761985446",
-      "ts": "2026-11-15T16:57:03.541Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-05T16:57:03.871Z",
+    "generated_at": "2026-12-06T16:57:03.422Z",
     "checked": {
       "checklist_count": 0,
       "prv_count": 0,
@@ -2866,7 +2866,7 @@
     "completed": [],
     "needs_admin": [],
     "blocked": [
-      "2026 Topps Black and White MLS Soccer -> failed: Timeout: https://www.checklistcenter.com/2026-topps-black-and-white-mls-soccer-card-checklist/",
+      "2026 Panini Absolute Football -> failed: Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/",
       "Checklist watch failed: Timeout: https://www.checklistcenter.com/",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
@@ -8154,7 +8154,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-05T16:59:45.881Z",
+  "saved_at": "2026-12-06T17:00:07.202Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

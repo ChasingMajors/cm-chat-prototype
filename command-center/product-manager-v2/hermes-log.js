@@ -35,11 +35,65 @@
     const go=el('button','Open Hermes log','primary');go.type='button';go.onclick=open;
     card.append(head,stats,sources,go);target.replaceChildren(card);
   }
+  // Live status: what Hermes is doing right now (worker -> publisher /v1/live, refreshed every 10 s).
+  const LIVE_URL='https://cm-cv-publisher-production.johndownard.workers.dev/v1/live';
+  const TONE={active:'partial',waiting:'missing',error:'sync-issue',ok:'complete'};
+  const agoS=v=>{const s=Math.round((Date.now()-Date.parse(v))/1000);if(!Number.isFinite(s))return '—';return s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago';};
+  function workerLine(live){
+    const w=live.worker||{},age=(Date.now()-Date.parse(live.generated_at))/1000,next=Date.parse(w.next_check_at||'');
+    const stale=!Number.isFinite(age)||age>Math.max(420,Number.isFinite(next)?(next-Date.parse(live.generated_at))/1000+180:0);
+    const line=el('div',undefined,'hermes-worker'+(stale?' stale':''));
+    line.append(el('span','','hermes-dot'+(stale?' bad':w.state==='working'?' busy':'')));
+    line.append(el('strong',stale?'Hermes worker not reporting':w.state==='working'?'Hermes is working':'Hermes is idle'));
+    line.append(el('span',stale?' · last report '+agoS(live.generated_at)+'. It may be stopped; tell Kiro.':
+      w.state==='working'&&w.current?' · '+(w.current.product||'')+' · updated '+agoS(live.generated_at):
+      ' · next check '+(Number.isFinite(next)?(next>Date.now()?'in '+Math.max(1,Math.round((next-Date.now())/60000))+' min':'now'):'soon')+' · updated '+agoS(live.generated_at),'more'));
+    return line;
+  }
+  function liveTable(live){
+    const items=(live.items||[]).filter(i=>i.tone!=='ok'),done=(live.items||[]).filter(i=>i.tone==='ok').slice(0,8);
+    const wrap=el('div');
+    const mk=(list,title)=>{
+      if(!list.length)return;
+      wrap.append(el('h4',title,'hermes-live-sub'));
+      const tw=el('div',undefined,'table-wrap'),t=el('table'),hr=el('tr');
+      for(const h of ['Product','Status','What is happening','Since','Next'])hr.append(el('th',h));
+      const th=el('thead');th.append(hr);const tb=el('tbody');
+      for(const i of list){
+        const tr=el('tr',undefined,'hermes-live-'+(i.tone||''));
+        const name=el('td');name.append(el('strong',i.name||i.code));if(i.source)name.append(el('div','Source: '+i.source,'more'));
+        const st=el('td');st.append(chip(i.label||i.stage,TONE[i.tone]||'missing'));
+        const what=el('td',i.detail||'');
+        if(i.failed_at){what.append(el('div','Failed at: '+i.failed_at+(i.rolled_back===true?' · rolled back (nothing partial in CV)':i.rolled_back===false?' · nothing was published':''),'more hermes-alert'));}
+        tr.append(name,st,what,el('td',agoS(i.since)),el('td',i.next||(i.tone==='active'?'Working':i.tone==='waiting'?'Automatic':'—'),'more'));
+        tb.append(tr);
+      }
+      t.append(th,tb);tw.append(t);wrap.append(tw);
+    };
+    mk(items,items.length?'In progress and problems ('+items.length+')':'');
+    if(!items.length)wrap.append(el('p','Nothing is in progress and nothing has failed.','more'));
+    mk(done,'Recently finished');
+    return wrap;
+  }
+  function startLive(section,onItems){
+    clearInterval(startLive.timer);
+    const load=async()=>{
+      if(!section.isConnected){clearInterval(startLive.timer);return;}
+      try{
+        const r=await fetch(LIVE_URL+'?t='+Date.now(),{cache:'no-store'});const live=await r.json();
+        if(!live.ok)throw new Error(live.error||'no status');
+        section.replaceChildren(el('h3','Live'),workerLine(live),liveTable(live));onItems?.(live.items||[]);
+      }catch(e){section.replaceChildren(el('h3','Live'),el('p','Live status unavailable ('+e.message+'). Retrying.','more hermes-alert'));}
+    };
+    load();startLive.timer=setInterval(load,10000);
+  }
   // Full log view.
   function render(target,data,{openProduct}={}){
     const wrap=el('div');
     const last=(data.runs||[])[0];
     wrap.append(el('p',last?'Last check '+when(last.finished_at||last.started_at)+' · '+ago(last.finished_at||last.started_at)+'. Hermes checks every 6 hours and covers 2025 and 2025-26 releases onward.':'Hermes has not reported a check yet.','workspace-note'));
+    const ls=el('section',undefined,'panel hermes-section hermes-live');ls.append(el('h3','Live'),el('p','Loading live status…','more'));
+    const stageCells=new Map();
     // Needs you
     const needs=needsAll(data), ns=el('section',undefined,'panel hermes-section');
     ns.append(el('h3','Needs you'+(needs.length?' ('+needs.length+')':'')));
@@ -67,7 +121,7 @@
         name.append(u);
       }
       if(p.needs?.length)name.append(el('div',p.needs.map(n=>NEED[n.kind]||'Check').join(', '),'more hermes-alert'));
-      const st=el('td');st.append(chip(STAGE[p.stage]||p.stage,p.stage==='prv_held'?'sync-issue':p.stage==='prv_published'||p.stage==='done'?'complete':'partial'));
+      const st=el('td');st.append(chip(STAGE[p.stage]||p.stage,p.stage==='prv_held'?'sync-issue':p.stage==='prv_published'||p.stage==='done'?'complete':'partial'));stageCells.set(p.code,{cell:st,base:st.innerHTML});
       const cvj=el('td',num(p.cv?.json_count),'count'), cvd=el('td',num(p.cv?.d1_count),'count');
       tr.append(name,st,cell(p.checklist),cvj,cvd,cell(p.odds),cell(p.prl),cell(p.prv,p.prv?.reason||''),el('td',when(p.first_seen)));
       tb.append(tr);
@@ -88,7 +142,9 @@
       d.append(ul);rs.append(d);
     }
     if(!(data.runs||[]).length)rs.append(el('p','No checks reported yet.','more'));
-    wrap.append(ns,ps,rs);target.replaceChildren(wrap);
+    wrap.append(ls,ns,ps,rs);target.replaceChildren(wrap);
+    startLive(ls,items=>{for(const [code,c] of stageCells){const i=items.find(x=>x.code===code&&x.tone!=='ok');
+      if(i){c.cell.replaceChildren(chip(i.label||i.stage,TONE[i.tone]||'missing'),el('div',agoS(i.since),'more'));}else c.cell.innerHTML=c.base;}});
   }
   root.PMHermes=Object.freeze({summary,render});
 })(globalThis);

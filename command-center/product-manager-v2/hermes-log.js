@@ -50,6 +50,24 @@
       ' · next check '+(Number.isFinite(next)?(next>Date.now()?'in '+Math.max(1,Math.round((next-Date.now())/60000))+' min':'now'):'soon')+' · updated '+agoS(live.generated_at),'more'));
     return line;
   }
+  const PRV_STAGE={MANUAL_QUEUED:'Queued',MANUAL_PREPARING:'Preparing',CREATING:'Committing to GitHub',GITHUB_READY:'Committing to GitHub',REF_ADVANCING:'Committing to GitHub',WAITING_CI:'Waiting for GitHub CI and the live site',VERIFIED:'Published',FAILED:'Failed (rolled back)'};
+  function prvSection(prv){
+    const box=el('div',undefined,'hermes-prv');if(!prv)return box;
+    const failed=prv.result==='ERROR';
+    const head=el('div',undefined,'hermes-worker'+(failed?' stale':''));
+    head.append(el('span','','hermes-dot'+(failed?' bad':prv.job_state&&!['VERIFIED','FAILED'].includes(prv.job_state)?' busy':'')));
+    head.append(el('strong',failed?'PRV runner failed':'PRV runner'));
+    const bits=['last run '+agoS(prv.last_run)];
+    if(prv.job&&prv.job_state)bits.push('job: '+(PRV_STAGE[prv.job_state]||prv.job_state));
+    else if(prv.result==='NOTHING_READY')bits.push('nothing new was ready');
+    bits.push('runs every '+(prv.every_hours||6)+' h and after each CV publish');
+    head.append(el('span',' · '+bits.join(' · '),'more'));box.append(head);
+    if(failed&&prv.error)box.append(el('div','Reason: '+prv.error,'more hermes-alert'));
+    if(prv.submitted?.length)box.append(el('div','Publishing to PRV: '+prv.submitted.join(', '),'more'));
+    if(prv.held?.length){const ul=el('ul',undefined,'hermes-needs');for(const h of prv.held){const li=el('li');li.append(chip('PRV held','sync-issue'),el('strong',' '+h.name+' '),el('span',h.reason||''));ul.append(li);}box.append(ul);}
+    box.append(el('div',[prv.waiting_on_odds+' waiting on an odds PDF',prv.odds_need_review+' odds PDFs need review',prv.insufficient_anchors+' without enough numbered parallels'].join(' · '),'more'));
+    return box;
+  }
   function liveTable(live){
     const items=(live.items||[]).filter(i=>i.tone!=='ok'),done=(live.items||[]).filter(i=>i.tone==='ok').slice(0,8);
     const wrap=el('div');
@@ -82,7 +100,7 @@
       try{
         const r=await fetch(LIVE_URL+'?t='+Date.now(),{cache:'no-store'});const live=await r.json();
         if(!live.ok)throw new Error(live.error||'no status');
-        section.replaceChildren(el('h3','Live'),workerLine(live),liveTable(live));onItems?.(live.items||[]);
+        section.replaceChildren(el('h3','Live'),workerLine(live),liveTable(live),prvSection(live.prv));onItems?.(live.items||[]);
       }catch(e){section.replaceChildren(el('h3','Live'),el('p','Live status unavailable ('+e.message+'). Retrying.','more hermes-alert'));}
     };
     load();startLive.timer=setInterval(load,10000);

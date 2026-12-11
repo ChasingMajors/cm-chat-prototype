@@ -142,14 +142,14 @@
       const tw=el('div',undefined,'table-wrap'),t=el('table'),hr=el('tr');for(const h of ['Request','Status','Result','When'])hr.append(el('th',h));
       const th=el('thead');th.append(hr);const tb=el('tbody');
       for(const r of reqs){const tr=el('tr'),[label,tone]=REQ_STATE[r.state]||[r.state,'missing'];const st=el('td');st.append(chip(label,tone));
-        tr.append(el('td',(r.kind==='run_cv'?'Update CV · ':'Link · ')+r.label),st,el('td',r.result?.note||''),el('td',agoS(r.updated||r.created)));tb.append(tr);}
+        tr.append(el('td',(r.kind==='run_cv'?'Update CV · ':r.kind==='run_prv'?'Update PRV · ':'Link · ')+r.label),st,el('td',r.result?.note||''),el('td',agoS(r.updated||r.created)));tb.append(tr);}
       t.append(th,tb);tw.append(t);list.replaceChildren(tw);
     }catch(e){list.replaceChildren(el('p','Inbox status unavailable ('+e.message+').','more hermes-alert'));}
   }
-  async function requestRun(code,btn){
+  async function requestRun(code,btn,action='run_product'){
     if(!getKey()){alert('Enter your Hermes inbox key in the Inbox panel first.');return;}
-    btn.textContent='Sending…';
-    try{await inboxPost({action:'run_product',code});btn.textContent='Requested ✓';loadInbox();}catch(e){btn.textContent='Update CV';alert(e.message);}
+    const label=btn.textContent;btn.textContent='Sending…';
+    try{await inboxPost({action,code});btn.textContent='Requested ✓';loadInbox();}catch(e){btn.textContent=label;alert(e.message);}
   }
   // Full log view.
   function render(target,data,{openProduct}={}){
@@ -184,6 +184,12 @@
         const u=el('a','Update CV','hermes-folder hermes-run');u.href='#';u.title='Publish this product to CV now (works from any device)';
         u.onclick=e=>{e.preventDefault();requestRun(p.code,u);};
         name.append(u);
+      }
+      if(p.prl?.status==='published'&&p.manufacturer!=='Panini'){
+        // Publishes PRV from the product's published Print Run Lab project (only from here, never from Print Run Lab itself).
+        const v=el('a','Update PRV','hermes-folder hermes-run');v.href='#';v.title='Publish PRV from this product\'s published Print Run Lab project (assumed serials and unstable estimates are held)';
+        v.onclick=e=>{e.preventDefault();if(confirm('Publish PRV for '+p.name+' from its Print Run Lab project?'))requestRun(p.code,v,'run_prv');};
+        name.append(v);
       }
       if(p.needs?.length)name.append(el('div',p.needs.map(n=>NEED[n.kind]||'Check').join(', '),'more hermes-alert'));
       const st=el('td');st.append(chip(STAGE[p.stage]||p.stage,p.stage==='prv_held'?'sync-issue':p.stage==='prv_published'||p.stage==='done'?'complete':'partial'));stageCells.set(p.code,{cell:st,base:st.innerHTML});

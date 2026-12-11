@@ -118,7 +118,8 @@
   }
   const REQ_STATE={pending:['Waiting for Hermes','missing'],claimed:['Hermes picked it up','partial'],running:['Hermes is working','partial'],done:['Done','complete'],failed:['Not done','sync-issue']};
   function inboxSection(){
-    const box=el('section',undefined,'panel hermes-section hermes-inbox');box.append(el('h3','Inbox'));
+    // Collapsed on page load; the summary shows how many requests are still open.
+    const box=el('details',undefined,'panel hermes-section hermes-inbox'),sum=el('summary'),title=el('h3','Inbox');sum.append(title);box.append(sum);inboxSection.title=title;
     box.append(el('p','Paste checklist or odds PDF links (Topps CDN, Sanity, topps.com, checklistcenter.com), one per line. Hermes files each one in its product folder, then publishes CV (and PRV when odds are ready). Works from any device.','more'));
     const keyRow=el('div',undefined,'hermes-key');
     const drawKey=()=>{keyRow.replaceChildren();
@@ -136,6 +137,7 @@
   async function loadInbox(){
     const list=inboxSection.list;if(!list||!list.isConnected)return;
     try{const d=await (await fetch(INBOX_URL+'?t='+Date.now(),{cache:'no-store'})).json();const reqs=(d.requests||[]).slice(0,15);
+      const open=(d.requests||[]).filter(r=>['pending','claimed','running'].includes(r.state)).length;if(inboxSection.title)inboxSection.title.textContent='Inbox'+(open?' ('+open+' in progress)':'');
       if(!reqs.length){list.replaceChildren(el('p','No links or requests yet.','more'));return;}
       const tw=el('div',undefined,'table-wrap'),t=el('table'),hr=el('tr');for(const h of ['Request','Status','Result','When'])hr.append(el('th',h));
       const th=el('thead');th.append(hr);const tb=el('tbody');

@@ -103,7 +103,51 @@
         section.replaceChildren(el('h3','Live'),workerLine(live),liveTable(live),prvSection(live.prv));onItems?.(live.items||[]);
       }catch(e){section.replaceChildren(el('h3','Live'),el('p','Live status unavailable ('+e.message+'). Retrying.','more hermes-alert'));}
     };
-    load();startLive.timer=setInterval(load,10000);
+    load();startLive.timer=setInterval(()=>{load();loadInbox();},10000);
+  }
+  // Online inbox: links and Update CV requests from any device (publisher /v1/inbox; key saved per device).
+  const INBOX_URL='https://cm-cv-publisher-production.johndownard.workers.dev/v1/inbox';
+  const KEY_NAME='hermesInboxKey';
+  const getKey=()=>{try{return localStorage.getItem(KEY_NAME)||'';}catch{return '';}};
+  const setKey=k=>{try{k?localStorage.setItem(KEY_NAME,k):localStorage.removeItem(KEY_NAME);}catch{}};
+  async function inboxPost(body){
+    const key=getKey();if(!key)throw new Error('Enter your Hermes inbox key first');
+    const r=await fetch(INBOX_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key,...body})});
+    const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok){if(d.error==='KEY_REQUIRED')throw new Error('The inbox key was not accepted');throw new Error(d.error||('HTTP '+r.status));}
+    return d;
+  }
+  const REQ_STATE={pending:['Waiting for Hermes','missing'],claimed:['Hermes picked it up','partial'],running:['Hermes is working','partial'],done:['Done','complete'],failed:['Not done','sync-issue']};
+  function inboxSection(){
+    const box=el('section',undefined,'panel hermes-section hermes-inbox');box.append(el('h3','Inbox'));
+    box.append(el('p','Paste checklist or odds PDF links (Topps CDN, Sanity, topps.com, checklistcenter.com), one per line. Hermes files each one in its product folder, then publishes CV (and PRV when odds are ready). Works from any device.','more'));
+    const keyRow=el('div',undefined,'hermes-key');
+    const drawKey=()=>{keyRow.replaceChildren();
+      if(getKey()){const c=el('button','Change key');c.type='button';c.onclick=()=>{setKey('');drawKey();};keyRow.append(el('span','Inbox key saved on this device. ','more'),c);}
+      else{const i=el('input');i.type='password';i.placeholder='Hermes inbox key';i.autocomplete='off';const b=el('button','Save key','primary');b.type='button';b.onclick=()=>{if(i.value.trim()){setKey(i.value.trim());drawKey();}};keyRow.append(i,b);}};
+    drawKey();
+    const ta=el('textarea');ta.rows=3;ta.placeholder='https://cdn.sanity.io/files/…/checklist.pdf';
+    const add=el('button','Add links','primary');add.type='button';const msg=el('div','','more');
+    add.onclick=async()=>{const links=ta.value.split(/\s+/).map(x=>x.trim()).filter(Boolean);if(!links.length)return;add.disabled=true;msg.textContent='Sending…';
+      try{const d=await inboxPost({action:'add_links',links});const bad=d.added.filter(a=>a.error);msg.textContent=(d.added.length-bad.length)+' added'+(bad.length?'; not added: '+bad.map(a=>a.link+' ('+(a.error==='HOST_NOT_ALLOWED'?'site not allowed':'not a link')+')').join(', '):'')+'. Hermes picks them up within a minute.';ta.value='';loadInbox();}
+      catch(e){msg.textContent=e.message;}finally{add.disabled=false;}};
+    const list=el('div',undefined,'hermes-inbox-list');
+    box.append(keyRow,ta,add,msg,list);inboxSection.list=list;return box;
+  }
+  async function loadInbox(){
+    const list=inboxSection.list;if(!list||!list.isConnected)return;
+    try{const d=await (await fetch(INBOX_URL+'?t='+Date.now(),{cache:'no-store'})).json();const reqs=(d.requests||[]).slice(0,15);
+      if(!reqs.length){list.replaceChildren(el('p','No links or requests yet.','more'));return;}
+      const tw=el('div',undefined,'table-wrap'),t=el('table'),hr=el('tr');for(const h of ['Request','Status','Result','When'])hr.append(el('th',h));
+      const th=el('thead');th.append(hr);const tb=el('tbody');
+      for(const r of reqs){const tr=el('tr'),[label,tone]=REQ_STATE[r.state]||[r.state,'missing'];const st=el('td');st.append(chip(label,tone));
+        tr.append(el('td',(r.kind==='run_cv'?'Update CV · ':'Link · ')+r.label),st,el('td',r.result?.note||''),el('td',agoS(r.updated||r.created)));tb.append(tr);}
+      t.append(th,tb);tw.append(t);list.replaceChildren(tw);
+    }catch(e){list.replaceChildren(el('p','Inbox status unavailable ('+e.message+').','more hermes-alert'));}
+  }
+  async function requestRun(code,btn){
+    if(!getKey()){alert('Enter your Hermes inbox key in the Inbox panel first.');return;}
+    btn.textContent='Sending…';
+    try{await inboxPost({action:'run_product',code});btn.textContent='Requested ✓';loadInbox();}catch(e){btn.textContent='Update CV';alert(e.message);}
   }
   // Full log view.
   function render(target,data,{openProduct}={}){
@@ -111,7 +155,7 @@
     const last=(data.runs||[])[0];
     wrap.append(el('p',last?'Last check '+when(last.finished_at||last.started_at)+' · '+ago(last.finished_at||last.started_at)+'. Hermes checks every 6 hours and covers 2025 and 2025-26 releases onward.':'Hermes has not reported a check yet.','workspace-note'));
     const ls=el('section',undefined,'panel hermes-section hermes-live');ls.append(el('h3','Live'),el('p','Loading live status…','more'));
-    const stageCells=new Map();
+    const stageCells=new Map();const ib=inboxSection();
     // Needs you
     const needs=needsAll(data), ns=el('section',undefined,'panel hermes-section');
     ns.append(el('h3','Needs you'+(needs.length?' ('+needs.length+')':'')));
@@ -135,7 +179,8 @@
       }
       if(p.cv?.status!=='published'){
         // Starts a single-product CV run on the Mac mini (run_product.py via the CM Folder Opener helper).
-        const u=el('a','Update CV','hermes-folder hermes-run');u.href='cmhermes://run?code='+encodeURIComponent(p.code);u.title='Publish this product to CV now from the checklist in its folder (Mac mini)';
+        const u=el('a','Update CV','hermes-folder hermes-run');u.href='#';u.title='Publish this product to CV now (works from any device)';
+        u.onclick=e=>{e.preventDefault();requestRun(p.code,u);};
         name.append(u);
       }
       if(p.needs?.length)name.append(el('div',p.needs.map(n=>NEED[n.kind]||'Check').join(', '),'more hermes-alert'));
@@ -160,7 +205,7 @@
       d.append(ul);rs.append(d);
     }
     if(!(data.runs||[]).length)rs.append(el('p','No checks reported yet.','more'));
-    wrap.append(ls,ns,ps,rs);target.replaceChildren(wrap);
+    wrap.append(ls,ib,ns,ps,rs);target.replaceChildren(wrap);loadInbox();
     startLive(ls,items=>{for(const [code,c] of stageCells){const i=items.find(x=>x.code===code&&x.tone!=='ok');
       if(i){c.cell.replaceChildren(chip(i.label||i.stage,TONE[i.tone]||'missing'),el('div',agoS(i.since),'more'));}else c.cell.innerHTML=c.base;}});
   }

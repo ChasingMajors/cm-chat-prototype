@@ -155,3 +155,6 @@ dialog input,dialog select{max-width:100%}
 .hermes-inbox textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px}
 .hermes-key{display:flex;gap:8px;align-items:center;margin:8px 0}.hermes-key input{flex:1;max-width:320px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .hermes-inbox-list{margin-top:12px}
+.hermes-inbox>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.hermes-inbox>summary::-webkit-details-marker{display:none}
+.hermes-inbox>summary h3{margin:0}.hermes-inbox>summary::before{content:'›';font-size:20px;color:var(--muted);transition:transform .15s}.hermes-inbox[open]>summary::before{transform:rotate(90deg)}
+.hermes-inbox[open]>summary{margin-bottom:8px}

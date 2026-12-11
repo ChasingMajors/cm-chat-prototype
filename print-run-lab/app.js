@@ -29,7 +29,11 @@ const BRAND_WORDS=/\b(?:topps|bowman)\b/gi,squash=s=>String(s).replace(BRAND_WOR
 // Suggest odds-name → section links for unmatched rows whose name starts with a section name minus brand words.
 function aliasSuggestions(){const out=new Map();for(const r of project.rows){if(r.familyId)continue;const name=squash(r.name);const hits=project.families.map(f=>({f,k:squash(f.name)})).filter(x=>x.k&&(name===x.k||name.startsWith(x.k+' ')));if(!hits.length)continue;const top=Math.max(...hits.map(x=>x.k.length)),best=hits.filter(x=>x.k.length===top);if(best.length!==1)continue;const need=best[0].k.split(' ').length,real=r.name.trim().split(/\s+/);let n=0,end=0;for(;end<real.length&&n<need;end++)if(!/^(?:topps|bowman|cards?)$/i.test(real[end]))n++;const from=real.slice(0,end).join(' ');if(!(project.aliases||[]).some(a=>a.from.toLowerCase()===from.toLowerCase()))out.set(from.toLowerCase(),{from,to:best[0].f.id,name:best[0].f.name,rows:(out.get(from.toLowerCase())?.rows||0)+1});}return [...out.values()];}
 const PENDING_KEY='cm_print_run_pending_publish_v1';
-function savePending(){try{if(pendingPublish)sessionStorage.setItem(PENDING_KEY,JSON.stringify(pendingPublish));else sessionStorage.removeItem(PENDING_KEY);}catch{}}
+function savePending(){try{if(pendingPublish)sessionStorage.setItem(PENDING_KEY,JSON.stringify({...pendingPublish,draft:pendingDraft}));else sessionStorage.removeItem(PENDING_KEY);}catch{}}
+// A publish that did not go live gives the submitted edits back (the owner may have browsed other products meanwhile).
+function restoreFailedDraft(message){const draft=pendingDraft;pendingPublish=null;pendingDraft=null;savePending();
+ if(draft&&JSON.stringify(sanitizeProject(project))!==draft){try{project=JSON.parse(draft);frozenSnapshot=null;resultPage=0;message+=' Your unpublished edits were restored.';}catch{}}
+ notice(message);render();}
 function readOnly(id,lock){if(canEdit()&&(!lock||locks[lock]))return;for(const el of $(id).querySelectorAll('input,select,button')){if(el.tagName==='BUTTON'){el.remove();continue;}const span=document.createElement('span');span.textContent=el.tagName==='SELECT'?tc(el.selectedOptions[0]?.textContent||'—'):el.type==='checkbox'?(el.checked?'Yes':'No'):((el.dataset?.field==='name'||el.dataset?.formatName!==undefined)?tc(el.value||el.placeholder||'—'):(el.value||el.placeholder||'—'));el.replaceWith(span);}}
 function permissions(){
   const edit=canEdit();for(const el of document.querySelectorAll('[data-owner-control]')){el.hidden=!edit;el.disabled=!edit||busy;}
@@ -43,7 +47,7 @@ function permissions(){
   for(const el of document.querySelectorAll('[data-lock-done],[data-lock-cancel]')){const k=el.dataset.lockDone||el.dataset.lockCancel;el.hidden=!edit||!locks[k];el.disabled=busy;}
   for(const el of document.querySelectorAll('[data-lock]')){el.hidden=!edit||!locks[el.dataset.lock];el.disabled=!edit||busy||!locks[el.dataset.lock];}
   $('exportProject').disabled=!project.families.length;
-  $('projects').disabled=busy||!!pendingPublish;if($('example'))$('example').disabled=busy||!!pendingPublish;$('refreshProjects').disabled=busy||!!pendingPublish;
+  $('projects').disabled=busy;if($('example'))$('example').disabled=busy;$('refreshProjects').disabled=busy;
 }
 function rememberPublic(){lastPublic={project:structuredClone(project),snapshot:frozenSnapshot?structuredClone(frozenSnapshot):null,entry:selectedEntry?{...selectedEntry}:null};}
 function lockOwner(message='Authoring locked. Public viewing and exports remain available.'){
@@ -357,20 +361,20 @@ async function refreshCatalog(){
   }catch(e){if(sequence===loadSequence)$('catalogNotice').textContent=e.message+' The current view was kept.';}
 }
 async function selectPublished(id){
-  if(busy||pendingPublish||!id)return;const entry=catalog.find(p=>p.id===id);if(!entry)return;
+  if(busy||!id)return;const entry=catalog.find(p=>p.id===id);if(!entry)return;
   if(canEdit()&&project.families.length&&!confirm('Switch projects? Save your local draft first if you want to keep edits.'))return;
   const sequence=++loadSequence;setBusy(true);
-  try{const a=await loadPublished(entry);if(sequence!==loadSequence)return;project=a.project;frozenSnapshot=a.calculation;selectedEntry=entry;editBase=null;pendingPublish=null;resultPage=0;$('approvePublic').checked=false;render();rememberPublic();notice('Published revision loaded read-only. Estimates remain provisional.');}
+  try{const a=await loadPublished(entry);if(sequence!==loadSequence)return;project=a.project;frozenSnapshot=a.calculation;selectedEntry=entry;editBase=null;resultPage=0;$('approvePublic').checked=false;render();rememberPublic();notice('Published revision loaded read-only. Estimates remain provisional.');}
   catch(e){if(sequence===loadSequence)notice(e.message);}finally{if(sequence===loadSequence)setBusy(false);}
 }
 $('projects').addEventListener('change',e=>void selectPublished(e.target.value));
-$('refreshProjects').addEventListener('click',()=>{if(!busy&&!pendingPublish)void refreshCatalog();});
+$('refreshProjects').addEventListener('click',()=>{if(!busy)void refreshCatalog();});
 async function unlockOwner(value){
   if(busy)return;const epoch=++authEpoch;$('signIn').disabled=true;
   try{const caps=await operator.verify(value);if(epoch!==authEpoch)return;owner={authorized:caps.capabilities?.author===true,publish:caps.capabilities?.publish===true&&caps.model?.engine_sha256===ENGINE_SHA256};
     if(!owner.authorized)throw Error('Authoring was not authorized.');
     $('ownerKey').value='';$('ownerSources').replaceChildren($('ownerSourcesTemplate').content.cloneNode(true));bindOwnerSources();
-    try{const saved=JSON.parse(sessionStorage.getItem(PENDING_KEY)||'null');if(saved&&/^[a-zA-Z0-9_-]{16,80}$/.test(saved.request_id))pendingPublish=saved;}catch{}
+    try{const saved=JSON.parse(sessionStorage.getItem(PENDING_KEY)||'null');if(saved&&/^[a-zA-Z0-9_-]{16,80}$/.test(saved.request_id)){pendingDraft=typeof saved.draft==='string'?saved.draft:pendingDraft;delete saved.draft;pendingPublish=saved;}}catch{}
     render();$('authNotice').textContent=owner.publish?'Owner authoring unlocked. Publish creates a provisional public revision.':'Owner authoring unlocked. Shared publishing requires the updated backend and its publishing setting.';
     if(pendingPublish)void checkPublication();
   }catch(err){if(epoch===authEpoch){owner={authorized:false,publish:false};$('authNotice').textContent=err.message;permissions();}}finally{if(epoch===authEpoch)$('signIn').disabled=false;}
@@ -386,9 +390,11 @@ async function checkPublication(){
   try{const r=await operator.request('printRunPublishStatus',{request_id:requestId});if(epoch!==authEpoch||pendingPublish?.request_id!==requestId)return;const j=r.publication;
     if(j.state==='live_verified'){const matches=pendingDraft&&JSON.stringify(sanitizeProject(project))===pendingDraft;pendingPublish=null;pendingDraft=null;savePending();notice('Published and live-verified. Public readers can now open this revision.');await refreshCatalog();const entry=catalog.find(p=>p.id===j.project_id);if(entry&&matches){selectedEntry=entry;editBase={id:entry.id,revision_id:entry.revision_id};}render();return;}
     notice('Publication '+j.state.replaceAll('_',' ')+'. '+(j.message||'Check status before repeating Publish.'));
-    if(['failed','superseded'].includes(j.state)){pendingPublish=null;savePending();render();return;}
-    if(j.state!=='deployment_failed'&&Date.now()-pendingPublish.started<180000){clearTimeout(publishPoll);publishPoll=setTimeout(()=>void checkPublication(),5000);}
-  }catch(e){if(epoch!==authEpoch)return;if(e.authRejected){lockOwner();return;}notice(e.message+' Use Check publication status; do not start a duplicate publication.');}
+    if(['failed','superseded'].includes(j.state)){restoreFailedDraft('Publication '+j.state+'.');return;}
+    const age=Date.now()-pendingPublish.started;
+    if(j.state==='deployment_failed'||age>=45*60000){restoreFailedDraft(j.state==='deployment_failed'?'Publication did not deploy. Nothing changed for public readers; you can publish again.':'Publication status is still unknown after 45 minutes. Use Refresh to see whether it went live before publishing again.');return;}
+    clearTimeout(publishPoll);publishPoll=setTimeout(()=>void checkPublication(),10000);   // keep checking until live or failed
+  }catch(e){if(epoch!==authEpoch)return;if(e.authRejected){lockOwner();return;}notice(e.message+' Still checking; do not start a duplicate publication.');if(pendingPublish&&Date.now()-pendingPublish.started<45*60000){clearTimeout(publishPoll);publishPoll=setTimeout(()=>void checkPublication(),15000);}}
   permissions();
 }
 $('publishStatus').addEventListener('click',()=>{clearTimeout(publishPoll);void checkPublication();});

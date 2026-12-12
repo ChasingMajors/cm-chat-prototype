@@ -446,6 +446,48 @@
   ],
   "agent_actions": [
     {
+      "id": "source_watch|basketball|2026-27 topps nba hoops basketball",
+      "type": "source_import",
+      "source": "scheduled_deep_sheets",
+      "product": "2026-27 Topps NBA Hoops Basketball",
+      "sport": "basketball",
+      "code": "",
+      "riskLevel": "medium",
+      "status": "failed",
+      "recommendedAction": "Create approval task: inspect source checklist, import into Basketball source sheet, publish that source, rebuild index if product is new, then retest search.",
+      "adminDecision": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Checklist source or target changed. Preview again before writing.",
+      "runUrl": "",
+      "sourceUrl": "https://www.checklistcenter.com/2026-27-topps-nba-hoops-basketball-card-checklist/",
+      "createdAt": "2026-12-12T16:57:04.139Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026-27 Topps NBA Hoops Basketball but it failed. Checklist source or target changed. Preview again before writing.",
+      "autoExecutedAt": "2026-12-12T16:57:04.139Z"
+    },
+    {
+      "id": "source_watch|soccer|2025-26 topps merlin uefa club competitions soccer",
+      "type": "source_import",
+      "source": "scheduled_deep_sheets",
+      "product": "2025-26 Topps Merlin UEFA Club Competitions Soccer",
+      "sport": "soccer",
+      "code": "",
+      "riskLevel": "medium",
+      "status": "approval_required",
+      "recommendedAction": "Create approval task: inspect source checklist, import into Soccer source sheet, publish that source, rebuild index if product is new, then retest search.",
+      "adminDecision": "",
+      "executionResult": "",
+      "validationResult": "",
+      "runUrl": "",
+      "sourceUrl": "https://www.checklistcenter.com/2025-26-topps-merlin-uefa-club-competitions-soccer-card-checklist/",
+      "createdAt": "2026-12-12T16:57:04.139Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z"
+    },
+    {
       "id": "source_watch|baseball|2026 topps chrome update series baseball",
       "type": "source_import",
       "source": "scheduled_deep_sheets",
@@ -453,15 +495,15 @@
       "sport": "baseball",
       "code": "",
       "riskLevel": "medium",
-      "status": "failed",
+      "status": "approval_required",
       "recommendedAction": "Create approval task: inspect source checklist, import into Baseball source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "Checklist sheet write failed.",
-      "validationResult": "Checklist source or target changed. Preview again before writing.",
+      "executionResult": "",
+      "validationResult": "",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-chrome-update-series-baseball-card-checklist/",
       "createdAt": "2026-12-10T16:57:07.066Z",
-      "updatedAt": "2026-12-10T16:57:07.066Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -470,22 +512,22 @@
       "autoExecutedAt": "2026-12-10T16:57:07.066Z"
     },
     {
-      "id": "source_watch|hockey|2025 26 upper deck the cup hockey",
+      "id": "source_watch|hockey|2025-26 upper deck the cup hockey",
       "type": "source_import",
       "source": "scheduled_deep_sheets",
-      "product": "2025 26 Upper Deck The Cup Hockey",
+      "product": "2025-26 Upper Deck The Cup Hockey",
       "sport": "hockey",
       "code": "",
       "riskLevel": "medium",
-      "status": "failed",
+      "status": "approval_required",
       "recommendedAction": "Create approval task: inspect source checklist, import into Hockey source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "Checklist sheet write failed.",
-      "validationResult": "Checklist source or target changed. Preview again before writing.",
+      "executionResult": "",
+      "validationResult": "",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2025-26-upper-deck-the-cup-hockey-card-checklist/",
       "createdAt": "2026-12-08T16:57:03.840Z",
-      "updatedAt": "2026-12-11T16:57:03.989Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -509,7 +551,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-revolution-europe-edition-soccer-card-checklist/",
       "createdAt": "2026-12-08T16:57:03.840Z",
-      "updatedAt": "2026-12-10T16:57:07.066Z"
+      "updatedAt": "2026-12-12T16:57:04.139Z"
     },
     {
       "id": "source_watch|basketball|2026 panini crown royale wnba basketball",
@@ -527,7 +569,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-crown-royale-wnba-basketball-card-checklist/",
       "createdAt": "2026-12-08T16:57:03.840Z",
-      "updatedAt": "2026-12-10T16:57:07.066Z"
+      "updatedAt": "2026-12-12T16:57:04.139Z"
     },
     {
       "id": "source_watch|football|2026 bowman u signature football",
@@ -545,7 +587,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-bowman-u-signature-football-card-checklist/",
       "createdAt": "2026-12-08T16:57:03.840Z",
-      "updatedAt": "2026-12-10T16:57:07.066Z"
+      "updatedAt": "2026-12-12T16:57:04.139Z"
     },
     {
       "id": "source_watch|hockey|2026-27 upper deck black diamond hockey",
@@ -587,7 +629,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2025-26-topps-five-star-basketball-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-12-09T16:57:04.103Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -611,7 +653,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-12-09T16:57:04.103Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -635,7 +677,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2025-26-topps-stadium-club-basketball-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-12-09T16:57:04.103Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -659,7 +701,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2025-26-panini-national-treasures-road-to-fifa-world-cup-2026-soccer-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-12-09T16:57:04.103Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -671,7 +713,7 @@
       "id": "source_watch|soccer|2026 topps black and white mls soccer",
       "type": "source_import",
       "source": "scheduled_deep_sheets",
-      "product": "2026 Topps Black And White MLS Soccer",
+      "product": "2026 Topps Black and White MLS Soccer",
       "sport": "soccer",
       "code": "",
       "riskLevel": "medium",
@@ -683,7 +725,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-black-and-white-mls-soccer-card-checklist/",
       "createdAt": "2026-11-30T16:57:04.454Z",
-      "updatedAt": "2026-12-10T16:57:07.066Z",
+      "updatedAt": "2026-12-12T16:57:04.139Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -959,7 +1001,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-11T16:57:03.989Z"
+      "updatedAt": "2026-12-12T16:57:04.139Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2015,48 +2057,50 @@
       "sourceUrl": "https://slabsquatch.substack.com/p/2026-topps-series-1-update-including",
       "createdAt": "2026-11-04T16:57:03.939Z",
       "updatedAt": "2026-11-04T16:57:03.939Z"
-    },
-    {
-      "id": "prv_watch|soccer|2025-26 topps chrome bundesliga analysis including sapphire",
-      "type": "prv_source_review",
-      "source": "scheduled_prv_quick_json",
-      "product": "2025-26 Topps Chrome Bundesliga Analysis (Including Sapphire)",
-      "sport": "soccer",
-      "code": "",
-      "riskLevel": "medium",
-      "coverageState": "unverified",
-      "status": "approval_required",
-      "recommendedAction": "PRV does not appear to have this product. Review SlabSquatch post and decide whether to build Print Run Vault data.",
-      "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
-      "runUrl": "",
-      "sourceUrl": "https://slabsquatch.substack.com/p/202526-topps-chrome-bundesliga-analysis",
-      "createdAt": "2026-11-04T16:57:03.939Z",
-      "updatedAt": "2026-11-04T16:57:03.939Z"
-    },
-    {
-      "id": "prv_watch|baseball|2024 bowman's best analysis and a word about the upcoming 2025 bowman's best release",
-      "type": "prv_source_review",
-      "source": "scheduled_prv_quick_json",
-      "product": "2024 Bowman's Best Analysis and a word about the upcoming 2025 Bowman's Best release",
-      "sport": "baseball",
-      "code": "",
-      "riskLevel": "medium",
-      "coverageState": "unverified",
-      "status": "approval_required",
-      "recommendedAction": "PRV does not appear to have this product. Review SlabSquatch post and decide whether to build Print Run Vault data.",
-      "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
-      "runUrl": "",
-      "sourceUrl": "https://slabsquatch.substack.com/p/2024-bowmans-best-analysis-and-a",
-      "createdAt": "2026-11-04T16:57:03.939Z",
-      "updatedAt": "2026-11-04T16:57:03.939Z"
     }
   ],
   "agent_run_queue": [],
   "activity_log": [
+    {
+      "id": "log_1797094831665_alert",
+      "ts": "2026-12-12T16:57:04.139Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1797094831045",
+      "ts": "2026-12-12T16:57:04.139Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 12 actionable from 20 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026-27 Topps NBA Hoops Basketball -> failed (Checklist source or target changed. Preview again before writing.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "needs_review",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1797094831042",
+      "ts": "2026-12-12T16:57:04.139Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026-27 Topps NBA Hoops Basketball: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
+      "status": "failed",
+      "product": "2026-27 Topps NBA Hoops Basketball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1797094828936",
+      "ts": "2026-12-12T16:57:04.139Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
     {
       "id": "log_1797008433917_alert",
       "ts": "2026-12-11T16:57:03.989Z",
@@ -2816,70 +2860,42 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1795366808138_alert",
-      "ts": "2026-11-22T16:57:03.671Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1795366807649",
-      "ts": "2026-11-22T16:57:03.671Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026-27 Topps Gold Premier League Soccer -> failed (Checklist source or target changed. Preview again before writing.) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1795366807648",
-      "ts": "2026-11-22T16:57:03.671Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026-27 Topps Gold Premier League Soccer: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
-      "status": "failed",
-      "product": "2026-27 Topps Gold Premier League Soccer",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1795366804092",
-      "ts": "2026-11-22T16:57:03.671Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-11T16:57:03.989Z",
+    "generated_at": "2026-12-12T16:57:04.139Z",
     "checked": {
-      "checklist_count": 0,
+      "checklist_count": 20,
       "prv_count": 0,
       "skipped_ignored": 0
     },
     "completed_count": 0,
-    "needs_admin_count": 0,
-    "blocked_count": 3,
+    "needs_admin_count": 12,
+    "blocked_count": 2,
     "completed": [],
-    "needs_admin": [],
+    "needs_admin": [
+      "Checklist review: 2025-26 Topps Merlin UEFA Club Competitions Soccer | soccer | missing",
+      "Checklist review: 2026-27 Topps NBA Hoops Basketball | basketball | missing",
+      "Checklist review: 2026 Topps Chrome Update Series Baseball | baseball | missing",
+      "Checklist review: 2026 Bowman U Signature Football | football | missing",
+      "Checklist review: 2026 Panini Crown Royale WNBA Basketball | basketball | missing",
+      "Checklist review: 2026 Panini Revolution Europe Edition Soccer | soccer | missing",
+      "Checklist review: 2025-26 Upper Deck The Cup Hockey | hockey | missing",
+      "Checklist review: 2026 Topps Black and White MLS Soccer | soccer | missing",
+      "Checklist review: 2025-26 Panini National Treasures Road to FIFA World Cup 2026 Soccer | soccer | missing",
+      "Checklist review: 2025-26 Topps Stadium Club Basketball | basketball | missing",
+      "Checklist review: 2026 Topps Gilded Collection Baseball | baseball | missing",
+      "Checklist review: 2025-26 Topps Five Star Basketball | basketball | missing"
+    ],
     "blocked": [
-      "2025 26 Upper Deck The Cup Hockey -> failed: Checklist source or target changed. Preview again before writing.",
-      "Checklist watch failed: DNS error: https://www.checklistcenter.com/",
+      "2026-27 Topps NBA Hoops Basketball -> failed: Checklist source or target changed. Preview again before writing.",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
     "proof": [],
     "next_step": "Review blocked items first. Sentinel created/kept them out of full-auto until an admin or engineering fix is safe.",
-    "summary": "Checked 0 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 0 needs-admin item(s), 3 blocked/issue item(s)."
+    "summary": "Checked 20 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 12 needs-admin item(s), 2 blocked/issue item(s)."
   },
   "visual_tests": {
     "soccer|2025_26_topps_uefa_japan_edition": {
@@ -8161,7 +8177,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-11T17:00:34.026Z",
+  "saved_at": "2026-12-12T17:00:31.730Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

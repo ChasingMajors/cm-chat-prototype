@@ -211,6 +211,13 @@ function renderBase(){
     project.rows.filter(r=>!r.familyId).length?`${project.rows.filter(r=>!r.familyId).length} odds rows aren’t linked to a checklist section; they count by their odds without a set size.`:''].filter(Boolean);
   $('baseBody').innerHTML=`<p>${publish}</p>${why}${body}${warn.length?`<ul class="base-warn">${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}<div class="toolbar">${sel}</div>`;
   $('baseSection')?.addEventListener('change',e=>{if(!canEdit()||busy)return;if(e.target.value)project.baseFamilyId=e.target.value;else delete project.baseFamilyId;recalculate();});
+  // Base print run standard for this revision, as PRV will publish it.
+  if(selectedEntry&&frozenSnapshot&&$('baseStandard')){const val=isValidated(project);
+    $('baseStandard').className='base-standard '+(val&&acc.status==='ok'?'ok':'pending');
+    $('baseStandard').textContent=val&&acc.status==='ok'?`✓ Base print run: card accounting (validated ${project.validation.at}) · ${whole(acc.perBaseCard)} copies per base card. PRV lists this number.`
+      :val?`Validated ${project.validation.at}, but the base print run can’t be worked out (${acc.status.replace(/_/g,' ')}). PRV lists the pack-odds base as a minimum.`
+      :'Not validated yet: PRV lists the pack-odds base as a minimum (“At least”).';}
+  else if($('baseStandard')){$('baseStandard').textContent='';}
   if($('validatedNote')){$('validatedNote').hidden=!validationStale;$('validatedNote').textContent='You edited this project after validating it. Check “I validated” again once you’re done.';}
 }
 function filteredResults(){const q=$('filter').value.toLowerCase().trim();return fit.results.filter(r=>!q||[r.name,r.family,...(project.families.find(f=>f.id===r.familyId)?.cards||[]).map(c=>c.id+' '+c.description)].some(v=>v.toLowerCase().includes(q)));}

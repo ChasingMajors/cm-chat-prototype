@@ -35,5 +35,7 @@ jobs:
         run: npm run test:print-run-formats
       - name: Verify Lab to PRV converter and stability rule
         run: npm run test:print-run-prv
+      - name: Print Run Lab card accounting
+        run: npm run test:print-run-card-accounting
       - name: Verify generated server bundle is current
         run: node scripts/build-print-run-server.mjs --check

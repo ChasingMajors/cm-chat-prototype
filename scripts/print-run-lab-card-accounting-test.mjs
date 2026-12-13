@@ -86,3 +86,10 @@ test('validation mark and base section survive publishing; bad marks are refused
 test('the owner can pick the base section',()=>{
   const p=project();p.baseFamilyId='i';const a=accountForCards(p,calculate(p));assert.equal(a.baseFamilyId,'i');assert.equal(a.baseSetSize,10);
 });
+test('owner-picked base section: with no row named Base, its most common 1:1 row is the base row',()=>{
+  const p=project();p.rows.find(r=>r.id==='base').name='CHROME PROSPECTS SAPPHIRE';p.baseFamilyId='b';
+  const a=accountForCards(p,calculate(p));assert.equal(a.baseRowId,'base');close(a.perBaseCard,46.5);close(a.perBaseCardOdds,10);
+});
+test('a 1:3 parallel is never taken as the base row',()=>{
+  const p=project({withBaseRow:false});p.baseFamilyId='b';const a=accountForCards(p,calculate(p));assert.equal(a.baseRowId,null);close(a.perBaseCard,46.5);
+});

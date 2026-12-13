@@ -42,7 +42,14 @@ export function accountForCards(project,calc){
   if(!calc?.hasEstimate||!packs)return {version:CARD_ACCOUNTING_VERSION,status:'no_estimate'};
   const cfg=project.formatConfigs||{},results=calc.results||[];
   const fam=baseFamilyOf(project);
-  const baseRow=results.find(r=>!r.serial&&(BASE_NAMES.has(norm(r.name))||(fam&&r.familyId===fam.id&&norm(r.name)===norm(fam.name))))||null;
+  // The base row: named Base, or named after the base section. When the owner picked the base section, otherwise the
+  // unnumbered 1:1 row in it with the most copies (e.g. Bowman Sapphire's "Chrome Prospects Sapphire").
+  // Only a row at 1:1 or better in every format it's sold in can be base; a 1:3 Refractor is a parallel.
+  const everyPack=r=>{const row=(project.rows||[]).find(x=>x.id===r.id);const odds=(row?.odds||[]).map(o=>{try{return parseRatio(o);}catch{return null;}}).filter(v=>v!==null);
+    return odds.length>0&&odds.every(v=>v>=1);};
+  const inFam=fam&&project.baseFamilyId===fam.id?results.filter(r=>!r.serial&&r.familyId===fam.id&&Number.isFinite(r.perCard)&&everyPack(r)):[];
+  const baseRow=results.find(r=>!r.serial&&(BASE_NAMES.has(norm(r.name))||(fam&&r.familyId===fam.id&&norm(r.name)===norm(fam.name))))
+    ||(inFam.length?inFam.reduce((a,b)=>b.perCard>a.perCard?b:a):null);
   const common={version:CARD_ACCOUNTING_VERSION,baseRowId:baseRow?.id??null,baseFamilyId:fam?.id??null,baseFamilyName:fam?.name??null,
     baseSetSize:fam?.count??null,perBaseCardOdds:baseRow?.perCard??null};
   if(!['median','entered'].includes(calc.methodUsed))return {...common,status:'uncalibrated_packs',methodUsed:calc.methodUsed};

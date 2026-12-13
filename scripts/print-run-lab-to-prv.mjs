@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {accountForCards} from '../print-run-lab/card-accounting.js';
+import {accountForCards,isValidated} from '../print-run-lab/card-accounting.js';
 import {calculate} from '../print-run-lab/engine.js';
 import {sanitizeProject,validateArtifact,MODEL_VERSION} from '../print-run-lab/project-schema.js';
 
@@ -50,15 +50,16 @@ const enginePath=fileURLToPath(new URL('../print-run-lab/engine.js',import.meta.
 export const engineSha256=()=>createHash('sha256').update(fs.readFileSync(enginePath,'utf8')).digest('hex');
 
 // calculate() mutates rows (_issue/_rates), so every fit gets its own row copies.
-// Every fit also gets card accounting (print-run-lab/card-accounting.js): the base row's value becomes cards printed
+// Every fit also gets card accounting (print-run-lab/card-accounting.js). For projects marked Validated, the base row's value becomes cards printed
 // minus every other card, over the base set size; with no base row on the odds sheet a base record is added. So the
 // base value goes through the same leave-one-anchor-out stability rule as every other row.
 export const CARD_ACCOUNTING_ID='card-accounting-base';
 export function withCardAccounting(project,res){
   if(!res?.hasEstimate)return res;
-  const acc=accountForCards(project,res);res.cardAccounting=acc;
+  const acc=accountForCards(project,res);acc.validated=isValidated(project);acc.validatedAt=acc.validated?project.validation.at:null;res.cardAccounting=acc;
   const base=acc.baseRowId?res.results.find(r=>r.id===acc.baseRowId):null;
-  if(acc.status==='ok'){
+  // Only a project the owner marked Validated (and hasn't edited since) publishes the accounted base value.
+  if(acc.status==='ok'&&acc.validated){
     if(base){base.perCardOdds=base.perCard;base.perCard=acc.perBaseCard;base.total=acc.baseCards;base.byFormat=null;base.basis='card_accounting';}
     else res.results.push({id:CARD_ACCOUNTING_ID,name:acc.baseFamilyName,family:acc.baseFamilyName,familyId:acc.baseFamilyId,count:acc.baseSetSize,
       serial:null,byFormat:null,total:acc.baseCards,perCard:acc.perBaseCard,page:null,kind:'Base',issue:null,basis:'card_accounting'});

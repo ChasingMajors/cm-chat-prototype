@@ -15,6 +15,21 @@ import {parseRatio} from './engine.js';
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const BASE_NAMES=new Set(['base','base card','base cards','base set','base set cards']);
 export const CARD_ACCOUNTING_VERSION='card-accounting/1';
+// Fingerprint of what the owner validates: sections (name, size, class), odds rows (section link, odds, serials,
+// anchors), formats, pack makeup, entered pack totals and the base section choice. Not crypto: change detection only.
+function fnv(str,seed){let h=seed>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(16).padStart(8,'0');}
+export function validationFingerprint(project){
+  const cfg=project.formatConfigs||{};
+  const canon=JSON.stringify({
+    families:(project.families||[]).map(f=>[f.id,f.name,f.count,f.sectionKind||null]),
+    rows:(project.rows||[]).map(r=>[r.id,r.name,r.familyId,r.odds,r.eligible??null,r.serial??null,!!r.anchor,r.weight??null]),
+    formats:project.formats||[],packs:(project.formats||[]).map(f=>[cfg[f]?.cardsPerPack??null,cfg[f]?.packsPerBox??null]),
+    packTotals:project.packTotals||[],base:project.baseFamilyId??null,method:project.method??null});
+  return fnv(canon,2166136261)+fnv(canon,2654435761);
+}
+export function isValidated(project){
+  return project?.validation?.validated===true&&project.validation.fingerprint===validationFingerprint(project);
+}
 export function baseFamilyOf(project){
   const fams=project.families||[];
   if(project.baseFamilyId){const f=fams.find(x=>x.id===project.baseFamilyId);if(f)return f;}

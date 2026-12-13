@@ -1,13 +1,18 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {sanitizeProject} from '../print-run-lab/project-schema.js';
 import {calculate} from '../print-run-lab/engine.js';
-import {accountForCards,baseFamilyOf} from '../print-run-lab/card-accounting.js';
+import {accountForCards,baseFamilyOf,validationFingerprint,isValidated} from '../print-run-lab/card-accounting.js';
 import {convert,CARD_ACCOUNTING_ID} from './print-run-lab-to-prv.mjs';
 const row=(id,name,odds,extra={})=>({id,name,familyId:'b',odds,eligible:null,serial:null,anchor:false,page:1,...extra});
 // One Hobby format. Two numbered anchors pin 1,000 packs (10 cards x /10 at 1:10, 5 cards x /20 at 1:10).
 // 1,000 packs x 5 cards = 5,000 cards. Non-base: anchors 100 + 100, a 1:10 parallel (100) and a 1:20 insert (50).
 // Base = 5,000 - 350 = 4,650 over a 100-card base set = 46.5 per card. The odds sheet's base 1:1 gives 10.
-function project({cardsPerPack=5,withBaseRow=true}={}){
+function project(opts={}){
+  const p=raw(opts);
+  if(opts.validated!==false)p.validation={validated:true,at:'2026-12-12',fingerprint:validationFingerprint(p)};
+  return sanitizeProject(p);
+}
+function raw({cardsPerPack=5,withBaseRow=true}={}){
   return sanitizeProject({version:1,title:'Synthetic',formats:['Hobby'],packTotals:[null],aliases:[],sources:{},warnings:[],oddsBlocking:false,
     formatConfigs:cardsPerPack?{Hobby:{cardsPerPack,packsPerBox:10,source:'test'}}:{},
     families:[{id:'b',name:'BASE CARDS',count:100,cards:[],sectionKind:'Base'},{id:'i',name:'INSERT',count:10,cards:[],sectionKind:'Insert'},
@@ -58,4 +63,26 @@ test('a remainder below the odds sheet\'s own 1:1 base is flagged inconsistent, 
   const p=project(),c=calculate(p);const base=c.results.find(r=>r.id==='base');
   const a=accountForCards(p,{...c,results:c.results.map(r=>r===base?{...r,total:4700}:r)});    // odds say 4,700 base cards; only 4,650 left
   assert.equal(a.status,'inconsistent');close(a.baseCardsFromOdds,4700);
+});
+test('only a validated project publishes the accounted base; unvalidated keeps the odds value as a minimum',()=>{
+  const est=convert(project({validated:false})).estimates.find(e=>e.row_id==='base');
+  assert.equal(est.basis,'odds_minimum');close(est.copies_per_card,10);
+  assert.equal(convert(project({validated:false,withBaseRow:false})).estimates.find(e=>e.row_id===CARD_ACCOUNTING_ID),undefined);
+});
+test('editing pack makeup, odds or sections after validating makes the mark stale',()=>{
+  const p=project();assert.ok(isValidated(p));
+  for(const edit of [q=>q.formatConfigs.Hobby.cardsPerPack=6,q=>q.rows[1].odds=['1:11'],q=>q.families[0].count=101,q=>q.rows[2].familyId='b',q=>q.baseFamilyId='i']){
+    const q=structuredClone(p);edit(q);assert.equal(isValidated(q),false);
+    assert.equal(convert(sanitizeProject(q)).estimates.find(e=>e.row_id==='base')?.basis,'odds_minimum');
+  }
+});
+test('validation mark and base section survive publishing; bad marks are refused',()=>{
+  const p=project();const q=sanitizeProject({...structuredClone(p),baseFamilyId:'b'});
+  assert.equal(q.baseFamilyId,'b');
+  assert.deepEqual(sanitizeProject(structuredClone(p)).validation,p.validation);
+  assert.throws(()=>sanitizeProject({...structuredClone(p),validation:{validated:true,at:'soon',fingerprint:'x'}}),/validation/);
+  assert.throws(()=>sanitizeProject({...structuredClone(p),baseFamilyId:'nope'}),/Base section/);
+});
+test('the owner can pick the base section',()=>{
+  const p=project();p.baseFamilyId='i';const a=accountForCards(p,calculate(p));assert.equal(a.baseFamilyId,'i');assert.equal(a.baseSetSize,10);
 });

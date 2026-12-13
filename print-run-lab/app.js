@@ -4,6 +4,7 @@ import {parseChecklist,parseOdds,matchFamilies,calculate,anchorProfile,csv,parse
 import {createOperatorClient} from '../command-center/operator-client.js';
 import {loadCatalog,loadPublished} from './published-projects.js';
 import {sanitizeProject} from './project-schema.js';
+import {accountForCards,validationFingerprint,isValidated,baseFamilyOf} from './card-accounting.js';
 import {ENGINE_SHA256} from './model-version.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,7 +40,7 @@ function permissions(){
   const edit=canEdit();for(const el of document.querySelectorAll('[data-owner-control]')){el.hidden=!edit;el.disabled=!edit||busy;}
   for(const id of ['robustWeights','roundingWeights'])$(id).closest('label').hidden=!edit;
   $('ownerSources').hidden=!edit;$('publishReview').hidden=!owner.authorized||!!frozenSnapshot&&!pendingPublish;$('ownerLogin').hidden=owner.authorized;$('logout').hidden=!owner.authorized;$('editProject').hidden=!owner.authorized||!frozenSnapshot;$('editProject').disabled=busy||!!pendingPublish;
-  $('approvePublic').disabled=!edit;
+  $('approvePublic').disabled=!edit;$('validated').disabled=!edit||busy;$('validated').checked=isValidated(project);
   $('publish').disabled=!edit||!owner.publish||busy||!fit?.valid||!!pendingPublish||!$('approvePublic').checked;
   $('publishStatus').hidden=!pendingPublish||!owner.authorized;
   const open=Object.keys(locks).find(k=>locks[k]);
@@ -140,8 +141,11 @@ function inseparable(){
   });
   return out;
 }
+let validationStale=false;
 function recalculate(){
   fit=frozenSnapshot?structuredClone(frozenSnapshot):calculate(project);
+  // Any edit to what was validated (pack makeup, odds, sections, base section) clears the mark.
+  if(!frozenSnapshot&&project.validation&&!isValidated(project)){delete project.validation;validationStale=true;}
   project.formats.forEach((_,i)=>{const el=$(`estimate${i}`),note=$(`estNote${i}`);if(!el)return;const c=fit.formatChecks?.[i];
     if(!fit.packTotals){el.textContent='Not estimated yet';if(note)note.textContent='Needs a numbered parallel sold only in this format, or a known pack total.';return;}
     el.textContent=c?.boundaryZero?'Not determinable':`${whole(fit.packTotals[i])} packs`;
@@ -171,7 +175,43 @@ function recalculate(){
   }).join('')||'<tr><td colspan="11">No numbered parallels yet. Add a serial number (Copies/card) to at least three parallels in the odds table.</td></tr>';
   $('exportAnchors').disabled=!fit.hasEstimate;
   readOnly('oddsRows','odds');readOnly('anchors','anchors');permissions();
-  renderResults();renderSummary();
+  renderResults();renderSummary();renderBase();
+}
+// Base print run (owner method): cards printed minus every non-base card, over the base set. Preview only: PRV uses it
+// when the project is marked Validated; otherwise the pack-odds base is listed as a minimum.
+const BASE_WHY={no_estimate:'No pack totals yet, so nothing can be counted.',
+  missing_pack_makeup:'Cards per pack is missing for: ',no_base_set:'No base section found. Pick it below.',
+  doesnt_fit:'Less than 3% of the cards printed are left for base: the base set is (nearly) all numbered, so there is no unnumbered base to count.',
+  uncalibrated_packs:'Pack totals come from the experimental fit, which is uncalibrated across formats; base would absorb every pack-count error.',
+  inconsistent:'The cards left over are fewer than the odds sheet’s own 1:1 base line guarantees. Cards per pack, odds or section links are off somewhere.'};
+function renderBase(){
+  if(!$('baseBody'))return;
+  const acc=fit?.hasEstimate?accountForCards(project,fit):{status:'no_estimate'};
+  const ok=acc.status==='ok',val=isValidated(project);
+  $('baseChip').className='chip '+(val?'ready':validationStale?'review':'unresolved');
+  $('baseChip').textContent=val?`Validated ${project.validation.at}`:validationStale?'Edited since validation':'Not validated';
+  const odds=acc.perBaseCardOdds;
+  const publish=ok&&val?`PRV will list <strong>${whole(acc.perBaseCard)}</strong> copies of each base card.`
+    :odds!=null?`PRV will list <strong>at least ${whole(odds)}</strong> copies of each base card (pack odds alone)${ok?'. Check “I validated” to use the card-accounted '+whole(acc.perBaseCard)+' instead.':'.'}`
+    :ok?`PRV won’t list a base print run until you check “I validated”. It would be ${whole(acc.perBaseCard)}.`:'PRV won’t list a base print run for this product.';
+  const sel=canEdit()?`<label>Base section <select id="baseSection"><option value="">Automatic (${esc(tc(baseFamilyOf({...project,baseFamilyId:undefined})?.name||'none found'))})</option>${project.families.map(f=>`<option value="${esc(f.id)}"${project.baseFamilyId===f.id?' selected':''}>${esc(tc(f.name))} · ${f.count} cards</option>`).join('')}</select></label>`
+    :`<small>Base section: ${esc(tc(acc.baseFamilyName||'—'))}${acc.baseSetSize?` · ${acc.baseSetSize} cards`:''}</small>`;
+  let body='';
+  if(ok||['doesnt_fit','inconsistent'].includes(acc.status)){
+    const cfg=project.formatConfigs||{};
+    const fm=project.formats.map((f,i)=>`<tr><td>${esc(tc(f))}</td><td>${whole(fit.packTotals[i])}</td><td>${cfg[f]?.cardsPerPack??'—'}</td><td>${whole(fit.packTotals[i]*(cfg[f]?.cardsPerPack||0))}</td></tr>`).join('');
+    const groups=Object.entries(acc.byKind||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td colspan="3">${whole(v)}</td></tr>`).join('');
+    body=`<div class="metrics"><div class="metric"><div class="v">${compact(acc.cardsPrinted)}</div><div class="l">Cards printed</div></div><div class="metric"><div class="v">${compact(acc.nonBaseCards)}</div><div class="l">Non-base cards</div></div><div class="metric"><div class="v">${compact(acc.baseCards)}</div><div class="l">Base cards</div></div><div class="metric"><div class="v${ok?'':' na'}">${ok?whole(acc.perBaseCard):'—'}</div><div class="l">Copies per base card · ${acc.baseSetSize} cards</div></div>${acc.basePerPack!=null?`<div class="metric"><div class="v">${fmt(acc.basePerPack)}</div><div class="l">Base cards per pack</div></div>`:''}<div class="metric"><div class="v${odds==null?' na':''}">${odds!=null?whole(odds):'—'}</div><div class="l">Pack odds alone (base 1:1)</div></div></div>
+    <details><summary>The working</summary><div class="table-wrap"><table><thead><tr><th>Format</th><th>Packs</th><th>Cards per pack</th><th>Cards printed</th></tr></thead><tbody>${fm}</tbody><thead><tr><th>Non-base, by group</th><th colspan="3">Cards</th></tr></thead><tbody>${groups}</tbody></table></div>
+    <p><small>Numbered rows count as cards in the set × serial number; other rows count their pack-odds total. The base row itself is left out.</small></p></details>`;
+  }
+  const why=acc.status==='ok'?'':BASE_WHY[acc.status]?`<p class="provisional">${esc(BASE_WHY[acc.status])}${acc.status==='missing_pack_makeup'?esc((acc.missingFormats||[]).map(tc).join(', '))+'. Add it in the pack formats step.':''}</p>`:'';
+  const warn=[(acc.otherOneToOne||[]).length?`Other sets at 1:1 or better (${acc.otherOneToOne.length}): ${acc.otherOneToOne.slice(0,5).map(tc).join(', ')}${acc.otherOneToOne.length>5?'…':''}. If they run more than one per pack, the odds undercount them and base comes out high.`:'',
+    (acc.notCounted||[]).length?`Rows with no copies to count (${acc.notCounted.length}): ${acc.notCounted.slice(0,5).map(tc).join(', ')}${acc.notCounted.length>5?'…':''}.`:'',
+    project.rows.filter(r=>!r.familyId).length?`${project.rows.filter(r=>!r.familyId).length} odds rows aren’t linked to a checklist section; they count by their odds without a set size.`:''].filter(Boolean);
+  $('baseBody').innerHTML=`<p>${publish}</p>${why}${body}${warn.length?`<ul class="base-warn">${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}<div class="toolbar">${sel}</div>`;
+  $('baseSection')?.addEventListener('change',e=>{if(!canEdit()||busy)return;if(e.target.value)project.baseFamilyId=e.target.value;else delete project.baseFamilyId;recalculate();});
+  if($('validatedNote')){$('validatedNote').hidden=!validationStale;$('validatedNote').textContent='You edited this project after validating it. Check “I validated” again once you’re done.';}
 }
 function filteredResults(){const q=$('filter').value.toLowerCase().trim();return fit.results.filter(r=>!q||[r.name,r.family,...(project.families.find(f=>f.id===r.familyId)?.cards||[]).map(c=>c.id+' '+c.description)].some(v=>v.toLowerCase().includes(q)));}
 function goto(target){const id={odds:'oddsRows',anchors:'anchors',production:'production',checklist:'families',aliases:'aliasPanel'}[target];const el=$(id);if(!el)return;let d=el.closest?.('details');while(d){d.open=true;d=d.parentElement?.closest?.('details');}if(target==='aliases'&&$('aliasPanel'))$('aliasPanel').open=true;el.scrollIntoView?.({behavior:'smooth',block:'start'});}
@@ -364,7 +404,7 @@ async function selectPublished(id){
   if(busy||!id)return;const entry=catalog.find(p=>p.id===id);if(!entry)return;
   if(canEdit()&&project.families.length&&!confirm('Switch projects? Save your local draft first if you want to keep edits.'))return;
   const sequence=++loadSequence;setBusy(true);
-  try{const a=await loadPublished(entry);if(sequence!==loadSequence)return;project=a.project;frozenSnapshot=a.calculation;selectedEntry=entry;editBase=null;resultPage=0;$('approvePublic').checked=false;render();rememberPublic();notice('Published revision loaded read-only. Estimates remain provisional.');}
+  try{const a=await loadPublished(entry);if(sequence!==loadSequence)return;project=a.project;frozenSnapshot=a.calculation;selectedEntry=entry;editBase=null;resultPage=0;$('approvePublic').checked=false;validationStale=false;render();rememberPublic();notice('Published revision loaded read-only. Estimates remain provisional.');}
   catch(e){if(sequence===loadSequence)notice(e.message);}finally{if(sequence===loadSequence)setBusy(false);}
 }
 $('projects').addEventListener('change',e=>void selectPublished(e.target.value));
@@ -383,6 +423,10 @@ $('ownerLogin').addEventListener('submit',e=>{e.preventDefault();void unlockOwne
 $('logout').addEventListener('click',()=>lockOwner());
 $('editProject').addEventListener('click',()=>{if(!owner.authorized||!frozenSnapshot||busy||pendingPublish)return;editBase={id:selectedEntry.id,revision_id:selectedEntry.revision_id};project=structuredClone(project);frozenSnapshot=null;$('approvePublic').checked=false;render();notice('Editing a local copy. Publish will create a new shared revision; Save local draft only downloads a file.');});
 $('approvePublic').addEventListener('change',permissions);
+$('validated').addEventListener('change',e=>{if(!canEdit()||busy){e.target.checked=isValidated(project);return;}
+  if(e.target.checked){project.validation={validated:true,at:new Date().toISOString().slice(0,10),fingerprint:validationFingerprint(project)};validationStale=false;}
+  else delete project.validation;
+  recalculate();});
 $('exportProject').addEventListener('click',()=>{if(!project.families.length)return;const data=frozenSnapshot?{schema_version:1,project_id:selectedEntry.id,revision_id:selectedEntry.revision_id,published_at:selectedEntry.published_at,estimate_status:'provisional',calibration_status:'not-yet-calibrated',model:selectedEntry.model,project,calculation:frozenSnapshot}:project;download('print-run-project.json',JSON.stringify(data,(k,v)=>k.startsWith('_')?undefined:v,2),'application/json');notice('Project downloaded locally. No shared data was changed.');});
 let publishPoll=null;
 async function checkPublication(){

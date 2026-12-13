@@ -58,6 +58,12 @@ export function sanitizeProject(input){
   let sourceRows=0;for(const kind of ['checklist','odds'])if(input.sources[kind]){const s=input.sources[kind];if(!obj(s))throw Error('Invalid source.');const out={name:text(s.name,1000).split(/[\\/]/).pop(),pages:[]};for(const pg of list(s.pages,1000)){const rows=list(pg.rows,20000).map(r=>{if(!obj(r)||++sourceRows>100000)throw Error('Too many source rows.');return {text:text(r.text,10000,true)};});out.pages.push({number:integer(pg.number,10000),rows});}optionalText(out,s,['url','sha256']);p.sources[kind]=out;}
   for(const w of list(input.warnings||[],5000)){if(!obj(w))throw Error('Invalid warning.');p.warnings.push({kind:text(w.kind,100),text:text(w.text,4000,true)});}
   optionalText(p,input,['referenceSource']);
+  // Owner validation (Dec 2026): the owner confirmed pack makeup, odds and checklist mapping. The fingerprint covers
+  // exactly those inputs (print-run-lab/card-accounting.js), so any later edit makes the mark stale.
+  if(input.baseFamilyId!=null){const id=text(input.baseFamilyId);if(!familyIds.has(id))throw Error('Base section must be a section ID.');p.baseFamilyId=id;}
+  if(input.validation!=null){const v=input.validation;
+    if(!obj(v)||v.validated!==true||typeof v.at!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.at)||!Number.isFinite(Date.parse(v.at))||typeof v.fingerprint!=='string'||!/^[a-f0-9]{16}$/.test(v.fingerprint))throw Error('Invalid validation mark.');
+    p.validation={validated:true,at:v.at,fingerprint:v.fingerprint};}
   return p;
 }
 function jsonSafe(value){return JSON.parse(JSON.stringify(value,(k,v)=>k.startsWith('_')?undefined:typeof v==='number'&&!Number.isFinite(v)?null:v));}

@@ -63,7 +63,8 @@ export function withCardAccounting(project,res){
     if(base){base.perCardOdds=base.perCard;base.perCard=acc.perBaseCard;base.total=acc.baseCards;base.byFormat=null;base.basis='card_accounting';}
     else res.results.push({id:CARD_ACCOUNTING_ID,name:acc.baseFamilyName,family:acc.baseFamilyName,familyId:acc.baseFamilyId,count:acc.baseSetSize,
       serial:null,byFormat:null,total:acc.baseCards,perCard:acc.perBaseCard,page:null,kind:'Base',issue:null,basis:'card_accounting'});
-  }else if(base&&Number.isFinite(base.perCard))base.basis='odds_minimum';     // pack-odds base can only undercount
+  }else if(base&&Number.isFinite(base.perCard)&&!acc.oddsCoverPack)base.basis='odds_minimum';     // pack-odds base can only undercount
+  // When the odds already cover the whole pack there is no 1:1 filler, so the odds value stands as a plain estimate.
   return res;
 }
 const fit=(project,disabledId)=>withCardAccounting(project,calculate({...project,rows:project.rows.map(r=>disabledId&&r.id===disabledId?{...r,anchor:false}:{...r})}));

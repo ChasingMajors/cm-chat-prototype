@@ -181,7 +181,7 @@ function recalculate(){
 // when the project is marked Validated; otherwise the pack-odds base is listed as a minimum.
 const BASE_WHY={no_estimate:'No pack totals yet, so nothing can be counted.',
   missing_pack_makeup:'Cards per pack is missing for: ',no_base_set:'No base section found. Pick it below.',
-  doesnt_fit:'Less than 3% of the cards printed are left for base: the base set is (nearly) all numbered, so there is no unnumbered base to count.',
+  doesnt_fit:'The odds sheet already accounts for (nearly) every card in the pack, so there is no leftover base to count. The base row’s own pack odds are its print run, and PRV lists that figure as an estimate (not “At least”).',
   uncalibrated_packs:'This product has several formats, so its pack totals come from the experimental fit, which can be far off (base would absorb every pack-count error). To use card accounting, enter the pack total for every format in the pack formats step. Still needed: ',
   inconsistent:'The cards left over are fewer than the odds sheet’s own 1:1 base line guarantees. Cards per pack, odds or section links are off somewhere.'};
 function renderBase(){
@@ -192,6 +192,7 @@ function renderBase(){
   $('baseChip').textContent=val?`Validated ${project.validation.at}`:validationStale?'Edited since validation':'Not validated';
   const odds=acc.perBaseCardOdds;
   const publish=ok&&val?`PRV will list <strong>${whole(acc.perBaseCard)}</strong> copies of each base card.`
+    :odds!=null&&acc.oddsCoverPack?`PRV will list <strong>${whole(odds)}</strong> copies of each base card, from the base row’s pack odds.`
     :odds!=null?`PRV will list <strong>at least ${whole(odds)}</strong> copies of each base card (pack odds alone)${ok?'. Check “I validated” to use the card-accounted '+whole(acc.perBaseCard)+' instead.':'.'}`
     :ok?`PRV won’t list a base print run until you check “I validated”. It would be ${whole(acc.perBaseCard)}.`:'PRV won’t list a base print run for this product.';
   const sel=canEdit()?`<label>Base section <select id="baseSection"><option value="">Automatic (${esc(tc(baseFamilyOf({...project,baseFamilyId:undefined})?.name||'none found'))})</option>${project.families.map(f=>`<option value="${esc(f.id)}"${project.baseFamilyId===f.id?' selected':''}>${esc(tc(f.name))} · ${f.count} cards</option>`).join('')}</select></label>`

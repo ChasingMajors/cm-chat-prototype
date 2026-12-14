@@ -71,7 +71,9 @@ export function accountForCards(project,calc){
   const byKind={};for(const l of lines){const k=(l.kind||'Other')+(l.how==='serial'?' (numbered)':' (pack odds)');byKind[k]=(byKind[k]||0)+l.cards;}
   const out={...common,cardsPrinted,nonBaseCards,baseCards,byKind,lines,notCounted,otherOneToOne,
     basePerPack:formats.length===1&&packs[0]>0?baseCards/packs[0]*1:null};
-  if(!(baseCards>0)||baseCards<0.03*cardsPrinted)return {...out,status:'doesnt_fit'};
+  // Nothing (or almost nothing) left over: the odds sheet already lists every card in the pack, base included
+  // (e.g. Tier One: base Tier 1 at 1:34). The base row's pack-odds value is then the estimate, not a minimum.
+  if(!(baseCards>0)||baseCards<0.03*cardsPrinted)return {...out,status:'doesnt_fit',oddsCoverPack:true};
   if(baseRow&&Number.isFinite(baseRow.total)&&baseCards<baseRow.total*0.999)return {...out,status:'inconsistent',baseCardsFromOdds:baseRow.total};
   return {...out,status:'ok',perBaseCard:baseCards/fam.count};
 }

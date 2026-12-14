@@ -182,7 +182,7 @@ function recalculate(){
 const BASE_WHY={no_estimate:'No pack totals yet, so nothing can be counted.',
   missing_pack_makeup:'Cards per pack is missing for: ',no_base_set:'No base section found. Pick it below.',
   doesnt_fit:'Less than 3% of the cards printed are left for base: the base set is (nearly) all numbered, so there is no unnumbered base to count.',
-  uncalibrated_packs:'Pack totals come from the experimental fit, which is uncalibrated across formats; base would absorb every pack-count error.',
+  uncalibrated_packs:'This product has several formats, so its pack totals come from the experimental fit, which can be far off (base would absorb every pack-count error). To use card accounting, enter the pack total for every format in the pack formats step. Still needed: ',
   inconsistent:'The cards left over are fewer than the odds sheet’s own 1:1 base line guarantees. Cards per pack, odds or section links are off somewhere.'};
 function renderBase(){
   if(!$('baseBody'))return;
@@ -205,7 +205,7 @@ function renderBase(){
     <details><summary>The working</summary><div class="table-wrap"><table><thead><tr><th>Format</th><th>Packs</th><th>Cards per pack</th><th>Cards printed</th></tr></thead><tbody>${fm}</tbody><thead><tr><th>Non-base, by group</th><th colspan="3">Cards</th></tr></thead><tbody>${groups}</tbody></table></div>
     <p><small>Numbered rows count as cards in the set × serial number; other rows count their pack-odds total. The base row itself is left out.</small></p></details>`;
   }
-  const why=acc.status==='ok'?'':BASE_WHY[acc.status]?`<p class="provisional">${esc(BASE_WHY[acc.status])}${acc.status==='missing_pack_makeup'?esc((acc.missingFormats||[]).map(tc).join(', '))+'. Add it in the pack formats step.':''}</p>`:'';
+  const why=acc.status==='ok'?'':BASE_WHY[acc.status]?`<p class="provisional">${esc(BASE_WHY[acc.status])}${acc.status==='missing_pack_makeup'?esc((acc.missingFormats||[]).map(tc).join(', '))+'. Add it in the pack formats step.':acc.status==='uncalibrated_packs'?esc(project.formats.filter((f,i)=>project.packTotals[i]==null).map(tc).join(', '))+'.':''}</p>`:'';
   const warn=[(acc.otherOneToOne||[]).length?`Other sets at 1:1 or better (${acc.otherOneToOne.length}): ${acc.otherOneToOne.slice(0,5).map(tc).join(', ')}${acc.otherOneToOne.length>5?'…':''}. If they run more than one per pack, the odds undercount them and base comes out high.`:'',
     (acc.notCounted||[]).length?`Rows with no copies to count (${acc.notCounted.length}): ${acc.notCounted.slice(0,5).map(tc).join(', ')}${acc.notCounted.length>5?'…':''}.`:'',
     project.rows.filter(r=>!r.familyId).length?`${project.rows.filter(r=>!r.familyId).length} odds rows aren’t linked to a checklist section; they count by their odds without a set size.`:''].filter(Boolean);

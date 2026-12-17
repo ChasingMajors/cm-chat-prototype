@@ -93,6 +93,11 @@ test('owner-picked base section: with no row named Base, its most common 1:1 row
 test('a 1:3 parallel is never taken as the base row',()=>{
   const p=project({withBaseRow:false});p.baseFamilyId='b';const a=accountForCards(p,calculate(p));assert.equal(a.baseRowId,null);close(a.perBaseCard,46.5);
 });
+test('a 1:1 parallel sold in only one format is not the base row (Chrome Mega Box X-Fractor)',()=>{
+  const p=raw();p.formats=['Hobby','Mega'];p.packTotals=[1000,100];p.formatConfigs.Mega={cardsPerPack:5,packsPerBox:6,source:'test'};
+  p.rows=p.rows.filter(r=>r.id!=='base').map(r=>({...r,odds:[...r.odds,'-']}));p.rows.push(row('xf','BASE CARDS X-FRACTOR',['-','1:1']));p.baseFamilyId='b';
+  const q=sanitizeProject(p),a=accountForCards(q,calculate(q));assert.equal(a.baseRowId,null);assert.ok(a.lines.some(l=>l.id==='xf'));
+});
 test('when the odds cover the whole pack, the base odds value is published as a plain estimate',()=>{
   const p=project(),c=calculate(p),a=accountForCards(p,{...c,packTotals:[72]});assert.equal(a.status,'doesnt_fit');assert.equal(a.oddsCoverPack,true);
 });

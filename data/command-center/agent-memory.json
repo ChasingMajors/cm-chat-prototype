@@ -501,15 +501,21 @@
       "sport": "football",
       "code": "",
       "riskLevel": "medium",
-      "status": "approval_required",
+      "status": "failed",
       "recommendedAction": "Create approval task: inspect source checklist, import into Football source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "DNS error: https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-19T16:57:05.201Z"
+      "updatedAt": "2026-12-21T16:57:03.581Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026 Panini Mangaverse Football but it failed. DNS error: https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
+      "autoExecutedAt": "2026-12-21T16:57:03.581Z"
     },
     {
       "id": "source_watch|football|2026 panini immaculate collection football",
@@ -1115,7 +1121,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-20T16:57:04.327Z"
+      "updatedAt": "2026-12-21T16:57:03.581Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2081,6 +2087,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1797872373002_alert",
+      "ts": "2026-12-21T16:57:03.581Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1797872372737",
+      "ts": "2026-12-21T16:57:03.581Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Panini Mangaverse Football -> failed (DNS error: https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/) Checklist error: DNS error: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "validated",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1797872372736",
+      "ts": "2026-12-21T16:57:03.581Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Panini Mangaverse Football: Checklist sheet write failed. DNS error: https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
+      "status": "failed",
+      "product": "2026 Panini Mangaverse Football",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1797872368798",
+      "ts": "2026-12-21T16:57:03.581Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1797785976401_alert",
       "ts": "2026-12-20T16:57:04.327Z",
       "type": "admin_alert",
@@ -2839,52 +2885,12 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1796058025537_alert",
-      "ts": "2026-11-30T16:57:04.454Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796058025059",
-      "ts": "2026-11-30T16:57:04.454Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 12 actionable from 20 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026-27 Upper Deck Black Diamond Hockey -> failed (Checklist source or target changed. Preview again before writing.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "needs_review",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796058025059",
-      "ts": "2026-11-30T16:57:04.454Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026-27 Upper Deck Black Diamond Hockey: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
-      "status": "failed",
-      "product": "2026-27 Upper Deck Black Diamond Hockey",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796058023046",
-      "ts": "2026-11-30T16:57:04.454Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-20T16:57:04.327Z",
+    "generated_at": "2026-12-21T16:57:03.581Z",
     "checked": {
       "checklist_count": 0,
       "prv_count": 0,
@@ -2896,7 +2902,7 @@
     "completed": [],
     "needs_admin": [],
     "blocked": [
-      "2026 27 Donruss Classics Euroleague Basketball -> failed: DNS error: https://www.checklistcenter.com/2026-27-donruss-classics-euroleague-basketball-card-checklist/",
+      "2026 Panini Mangaverse Football -> failed: DNS error: https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
       "Checklist watch failed: DNS error: https://www.checklistcenter.com/",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
@@ -8184,7 +8190,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-20T16:59:36.470Z",
+  "saved_at": "2026-12-21T16:59:33.019Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

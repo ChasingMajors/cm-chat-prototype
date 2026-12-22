@@ -403,12 +403,13 @@ async function refreshCatalog(){
     catalog=next.projects;
     // Newest year first, then sport, then product name; a disabled heading row starts each year.
     const yearOf=t=>+((/(\d{4})/.exec(t)||[])[1]||0),sportOf=t=>((/\b(Baseball|Basketball|Football|Soccer|Hockey|Racing|Formula 1|Golf|Tennis|Wrestling|WWE|UFC)\b/i.exec(t)||[])[1]||'Other');
-    const sorted=[...catalog].sort((x,y)=>yearOf(y.title)-yearOf(x.title)||sportOf(x.title).localeCompare(sportOf(y.title))||x.title.localeCompare(y.title));
-    const opts=[new Option('Choose a product','')];let lastYear=null;
-    for(const p of sorted){const y=yearOf(p.title);if(y!==lastYear){const h=new Option('— '+(y||'Other')+' —','');h.disabled=true;opts.push(h);lastYear=y;}opts.push(new Option(p.title,p.id));}
     // Hermes drafts: products Hermes built from the official PDFs that need owner input (e.g. pack totals) before they can publish.
+    // They sit in their year with the published projects, marked as drafts.
     drafts=[];try{const r=await fetch('../data/print-run-lab/drafts/index.json',{cache:'no-store'});if(r.ok){const d=await r.json();drafts=Array.isArray(d.drafts)?d.drafts.filter(x=>x&&typeof x.title==='string'&&typeof x.path==='string'&&/^[a-z0-9-]+\.json$/.test(x.path)&&!catalog.some(p=>p.title===x.title)):[];}}catch{}
-    if(drafts.length){const h=new Option('— Hermes drafts (need your input) —','');h.disabled=true;opts.push(h);for(const d of drafts)opts.push(new Option(d.title+' (draft)','draft:'+d.path));}
+    const items=[...catalog.map(p=>({title:p.title,value:p.id,label:p.title})),...drafts.map(d=>({title:d.title,value:'draft:'+d.path,label:d.title+' — Hermes draft, needs your input'}))];
+    const sorted=items.sort((x,y)=>yearOf(y.title)-yearOf(x.title)||sportOf(x.title).localeCompare(sportOf(y.title))||x.title.localeCompare(y.title));
+    const opts=[new Option('Choose a product','')];let lastYear=null;
+    for(const p of sorted){const y=yearOf(p.title);if(y!==lastYear){const h=new Option('— '+(y||'Other')+' —','');h.disabled=true;opts.push(h);lastYear=y;}opts.push(new Option(p.label,p.value));}
     $('projects').replaceChildren(...opts);
     if(selectedEntry)$('projects').value=selectedEntry.id;
     $('catalogNotice').textContent=catalog.length?catalog.length+' published project'+(catalog.length===1?'':'s')+(drafts.length?', '+drafts.length+' Hermes draft'+(drafts.length===1?'':'s'):'')+'.':'No shared projects have been published yet. The Finest example is available above.';

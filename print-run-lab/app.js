@@ -353,21 +353,6 @@ for(const kind of ['checklist','odds'])$(kind).addEventListener('change',async e
 $('title').addEventListener('input',e=>{if(canEdit())project.title=e.target.value;});
 $('openProject').addEventListener('click',()=>{if(canEdit())$('restore').click();});
 $('save').addEventListener('click',()=>{if(!canEdit())return;const clean=JSON.parse(JSON.stringify(project,(k,v)=>k.startsWith('_')?undefined:v));download('print-run-project.json',JSON.stringify(clean,null,2),'application/json');notice('Project saved, including source text, edits and assumptions.');});
-// Validate a saved project object (a local file or a Hermes draft) and open it for editing. Throws on an unsupported file.
-function openProjectObject(p,message){
-    const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-    if(p.version!==1||!Array.isArray(p.families)||!Array.isArray(p.formats)||!p.formats.every(f=>typeof f==='string')||!Array.isArray(p.rows)||!isObj(p.sources)||!Array.isArray(p.warnings)||typeof p.allowScenario!=='boolean'||(p.oddsBlocking!==undefined&&typeof p.oddsBlocking!=='boolean')||(p.robustWeights!==undefined&&typeof p.robustWeights!=='boolean')||(p.roundingWeights!==undefined&&typeof p.roundingWeights!=='boolean'))throw Error('Unsupported project file.');
-    const KINDS=['Base','Insert','Autograph / memorabilia'];
-    if(!p.families.every(f=>typeof f.id==='string'&&typeof f.name==='string'&&Number.isInteger(f.count)&&f.count>0&&(f.sectionKind===undefined||f.sectionKind===null||KINDS.includes(f.sectionKind))&&Array.isArray(f.cards)&&f.cards.every(c=>typeof c.id==='string'&&typeof c.description==='string'))||!p.rows.every(r=>typeof r.id==='string'&&typeof r.name==='string'&&typeof r.anchor==='boolean'&&(r.familyIdManual===undefined||typeof r.familyIdManual==='boolean')&&(r.weight===undefined||r.weight===null||Number.isFinite(r.weight)&&r.weight>=0&&r.weight<=1000)&&(r.weightNote===undefined||typeof r.weightNote==='string'&&r.weightNote.length<=2000)&&(r.familyId===''||p.families.some(f=>f.id===r.familyId))&&Array.isArray(r.odds)&&r.odds.length===p.formats.length&&r.odds.every(o=>typeof o==='string')&&(r.referenceBoxOdds===undefined||Array.isArray(r.referenceBoxOdds)&&r.referenceBoxOdds.every(o=>typeof o==='string'))&&(r.serial===null||Number.isInteger(r.serial)&&r.serial>0)&&(r.eligible===null||Number.isInteger(r.eligible)&&r.eligible>0))||!Array.isArray(p.packTotals)||p.packTotals.length!==p.formats.length||!p.packTotals.every(v=>v===null||Number.isFinite(v)&&v>=0))throw Error('Invalid project data.');
-    if(new Set(p.families.map(f=>f.id)).size!==p.families.length||new Set(p.rows.map(r=>r.id)).size!==p.rows.length)throw Error('Duplicate section or row identifiers.');
-    if(!Object.values(p.sources).every(s=>typeof s.name==='string'&&Array.isArray(s.pages)&&s.pages.every(page=>Array.isArray(page.rows)&&page.rows.every(r=>typeof r.text==='string'))))throw Error('Invalid source text.');
-    if(p.formatConfigs!==undefined&&(!isObj(p.formatConfigs)||!Object.entries(p.formatConfigs).every(([name,c])=>p.formats.includes(name)&&isObj(c)&&['cardsPerPack','packsPerBox'].every(k=>c[k]===undefined||c[k]===null||Number.isSafeInteger(c[k])&&c[k]>0)&&(c.source===undefined||typeof c.source==='string'))))throw Error('Invalid box configuration.');
-    // Alias `to` is a stable family id; a legacy name-target is accepted and
-    // migrated to its id below. Either must resolve to an existing family.
-    if(p.aliases!==undefined&&(!Array.isArray(p.aliases)||!p.aliases.every(a=>isObj(a)&&typeof a.from==='string'&&a.from.trim()&&typeof a.to==='string'&&p.families.some(f=>f.id===a.to||f.name===a.to))))throw Error('Invalid name aliases (each needs a nonempty prefix and a target section that exists).');
-    p.formatConfigs??={};p.aliases=(p.aliases||[]).map(a=>({...a,to:p.families.some(f=>f.id===a.to)?a.to:p.families.find(f=>f.name===a.to).id}));p.roundingWeights=p.roundingWeights===true;
-    p.oddsBlocking=!!p.oddsBlocking;p.robustWeights=p.robustWeights===true;project=p;editBase=null;selectedEntry=null;frozenSnapshot=null;render();notice(message);
-}
 $('restore').addEventListener('change',async e=>{
   if(busy||!await authorizeAuthoring())return;const sequence=++loadSequence;const previous=project;
   try{const f=e.target.files[0];if(!f)return;if(f.size>30*1024*1024)throw Error('Project file exceeds 30 MB.');const p=JSON.parse(await f.text());if(sequence!==loadSequence)return;
@@ -422,6 +407,21 @@ async function selectPublished(id){
   const sequence=++loadSequence;setBusy(true);
   try{const a=await loadPublished(entry);if(sequence!==loadSequence)return;project=a.project;frozenSnapshot=a.calculation;selectedEntry=entry;editBase=null;resultPage=0;$('approvePublic').checked=false;validationStale=false;render();rememberPublic();notice('Published revision loaded read-only. Estimates remain provisional.');}
   catch(e){if(sequence===loadSequence)notice(e.message);}finally{if(sequence===loadSequence)setBusy(false);}
+}
+// Validate a saved project object (a local file or a Hermes draft) and open it for editing. Throws on an unsupported file.
+function openProjectObject(p,message){
+    const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+    if(p.version!==1||!Array.isArray(p.families)||!Array.isArray(p.formats)||!p.formats.every(f=>typeof f==='string')||!Array.isArray(p.rows)||!isObj(p.sources)||!Array.isArray(p.warnings)||typeof p.allowScenario!=='boolean'||(p.oddsBlocking!==undefined&&typeof p.oddsBlocking!=='boolean')||(p.robustWeights!==undefined&&typeof p.robustWeights!=='boolean')||(p.roundingWeights!==undefined&&typeof p.roundingWeights!=='boolean'))throw Error('Unsupported project file.');
+    const KINDS=['Base','Insert','Autograph / memorabilia'];
+    if(!p.families.every(f=>typeof f.id==='string'&&typeof f.name==='string'&&Number.isInteger(f.count)&&f.count>0&&(f.sectionKind===undefined||f.sectionKind===null||KINDS.includes(f.sectionKind))&&Array.isArray(f.cards)&&f.cards.every(c=>typeof c.id==='string'&&typeof c.description==='string'))||!p.rows.every(r=>typeof r.id==='string'&&typeof r.name==='string'&&typeof r.anchor==='boolean'&&(r.familyIdManual===undefined||typeof r.familyIdManual==='boolean')&&(r.weight===undefined||r.weight===null||Number.isFinite(r.weight)&&r.weight>=0&&r.weight<=1000)&&(r.weightNote===undefined||typeof r.weightNote==='string'&&r.weightNote.length<=2000)&&(r.familyId===''||p.families.some(f=>f.id===r.familyId))&&Array.isArray(r.odds)&&r.odds.length===p.formats.length&&r.odds.every(o=>typeof o==='string')&&(r.referenceBoxOdds===undefined||Array.isArray(r.referenceBoxOdds)&&r.referenceBoxOdds.every(o=>typeof o==='string'))&&(r.serial===null||Number.isInteger(r.serial)&&r.serial>0)&&(r.eligible===null||Number.isInteger(r.eligible)&&r.eligible>0))||!Array.isArray(p.packTotals)||p.packTotals.length!==p.formats.length||!p.packTotals.every(v=>v===null||Number.isFinite(v)&&v>=0))throw Error('Invalid project data.');
+    if(new Set(p.families.map(f=>f.id)).size!==p.families.length||new Set(p.rows.map(r=>r.id)).size!==p.rows.length)throw Error('Duplicate section or row identifiers.');
+    if(!Object.values(p.sources).every(s=>typeof s.name==='string'&&Array.isArray(s.pages)&&s.pages.every(page=>Array.isArray(page.rows)&&page.rows.every(r=>typeof r.text==='string'))))throw Error('Invalid source text.');
+    if(p.formatConfigs!==undefined&&(!isObj(p.formatConfigs)||!Object.entries(p.formatConfigs).every(([name,c])=>p.formats.includes(name)&&isObj(c)&&['cardsPerPack','packsPerBox'].every(k=>c[k]===undefined||c[k]===null||Number.isSafeInteger(c[k])&&c[k]>0)&&(c.source===undefined||typeof c.source==='string'))))throw Error('Invalid box configuration.');
+    // Alias `to` is a stable family id; a legacy name-target is accepted and
+    // migrated to its id below. Either must resolve to an existing family.
+    if(p.aliases!==undefined&&(!Array.isArray(p.aliases)||!p.aliases.every(a=>isObj(a)&&typeof a.from==='string'&&a.from.trim()&&typeof a.to==='string'&&p.families.some(f=>f.id===a.to||f.name===a.to))))throw Error('Invalid name aliases (each needs a nonempty prefix and a target section that exists).');
+    p.formatConfigs??={};p.aliases=(p.aliases||[]).map(a=>({...a,to:p.families.some(f=>f.id===a.to)?a.to:p.families.find(f=>f.name===a.to).id}));p.roundingWeights=p.roundingWeights===true;
+    p.oddsBlocking=!!p.oddsBlocking;p.robustWeights=p.robustWeights===true;project=p;editBase=null;selectedEntry=null;frozenSnapshot=null;render();notice(message);
 }
 async function selectDraft(path){
   const d=drafts.find(x=>x.path===path);if(!d||busy)return;

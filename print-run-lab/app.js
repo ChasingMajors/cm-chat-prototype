@@ -17,7 +17,7 @@ const compact=n=>{n=Number(n);if(!Number.isFinite(n))return '—';return n>=1e6?
 const fmt=n=>n===null||n===undefined?'—':Number(n).toLocaleString(undefined,{maximumFractionDigits:1});
 let project={version:1,title:'',families:[],formats:[],rows:[],packTotals:[],allowScenario:false,robustWeights:false,roundingWeights:false,formatConfigs:{},aliases:[],oddsBlocking:false,sources:{},warnings:[]};let fit;let busy=false;let resultPage=0;
 const operator=createOperatorClient();
-let owner={authorized:false,publish:false},authEpoch=0,loadSequence=0,catalog=[],frozenSnapshot=null,lastPublic=null,selectedEntry=null,editBase=null,pendingPublish=null,pendingDraft=null;
+let owner={authorized:false,publish:false},authEpoch=0,loadSequence=0,catalog=[],drafts=[],frozenSnapshot=null,lastPublic=null,selectedEntry=null,editBase=null,pendingPublish=null,pendingDraft=null;
 const canEdit=()=>owner.authorized&&!frozenSnapshot&&!pendingPublish;
 // Section edit locks: tables stay read-only until the owner clicks that section's Edit. One section at a time;
 // Cancel restores the project as it was when Edit was clicked.
@@ -353,9 +353,8 @@ for(const kind of ['checklist','odds'])$(kind).addEventListener('change',async e
 $('title').addEventListener('input',e=>{if(canEdit())project.title=e.target.value;});
 $('openProject').addEventListener('click',()=>{if(canEdit())$('restore').click();});
 $('save').addEventListener('click',()=>{if(!canEdit())return;const clean=JSON.parse(JSON.stringify(project,(k,v)=>k.startsWith('_')?undefined:v));download('print-run-project.json',JSON.stringify(clean,null,2),'application/json');notice('Project saved, including source text, edits and assumptions.');});
-$('restore').addEventListener('change',async e=>{
-  if(busy||!await authorizeAuthoring())return;const sequence=++loadSequence;const previous=project;
-  try{const f=e.target.files[0];if(!f)return;if(f.size>30*1024*1024)throw Error('Project file exceeds 30 MB.');const p=JSON.parse(await f.text());if(sequence!==loadSequence)return;
+// Validate a saved project object (a local file or a Hermes draft) and open it for editing. Throws on an unsupported file.
+function openProjectObject(p,message){
     const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
     if(p.version!==1||!Array.isArray(p.families)||!Array.isArray(p.formats)||!p.formats.every(f=>typeof f==='string')||!Array.isArray(p.rows)||!isObj(p.sources)||!Array.isArray(p.warnings)||typeof p.allowScenario!=='boolean'||(p.oddsBlocking!==undefined&&typeof p.oddsBlocking!=='boolean')||(p.robustWeights!==undefined&&typeof p.robustWeights!=='boolean')||(p.roundingWeights!==undefined&&typeof p.roundingWeights!=='boolean'))throw Error('Unsupported project file.');
     const KINDS=['Base','Insert','Autograph / memorabilia'];
@@ -367,7 +366,12 @@ $('restore').addEventListener('change',async e=>{
     // migrated to its id below. Either must resolve to an existing family.
     if(p.aliases!==undefined&&(!Array.isArray(p.aliases)||!p.aliases.every(a=>isObj(a)&&typeof a.from==='string'&&a.from.trim()&&typeof a.to==='string'&&p.families.some(f=>f.id===a.to||f.name===a.to))))throw Error('Invalid name aliases (each needs a nonempty prefix and a target section that exists).');
     p.formatConfigs??={};p.aliases=(p.aliases||[]).map(a=>({...a,to:p.families.some(f=>f.id===a.to)?a.to:p.families.find(f=>f.name===a.to).id}));p.roundingWeights=p.roundingWeights===true;
-    p.oddsBlocking=!!p.oddsBlocking;p.robustWeights=p.robustWeights===true;project=p;editBase=null;selectedEntry=null;frozenSnapshot=null;render();notice('Project restored. Saved assumptions and edits are applied.');
+    p.oddsBlocking=!!p.oddsBlocking;p.robustWeights=p.robustWeights===true;project=p;editBase=null;selectedEntry=null;frozenSnapshot=null;render();notice(message);
+}
+$('restore').addEventListener('change',async e=>{
+  if(busy||!await authorizeAuthoring())return;const sequence=++loadSequence;const previous=project;
+  try{const f=e.target.files[0];if(!f)return;if(f.size>30*1024*1024)throw Error('Project file exceeds 30 MB.');const p=JSON.parse(await f.text());if(sequence!==loadSequence)return;
+    openProjectObject(p,'Project restored. Saved assumptions and edits are applied.');
   }catch(err){if(sequence!==loadSequence)return;project=previous;render();notice(`Could not open project: ${err.message}`);}finally{e.target.value='';}
 });
 }
@@ -402,9 +406,12 @@ async function refreshCatalog(){
     const sorted=[...catalog].sort((x,y)=>yearOf(y.title)-yearOf(x.title)||sportOf(x.title).localeCompare(sportOf(y.title))||x.title.localeCompare(y.title));
     const opts=[new Option('Choose a product','')];let lastYear=null;
     for(const p of sorted){const y=yearOf(p.title);if(y!==lastYear){const h=new Option('— '+(y||'Other')+' —','');h.disabled=true;opts.push(h);lastYear=y;}opts.push(new Option(p.title,p.id));}
+    // Hermes drafts: products Hermes built from the official PDFs that need owner input (e.g. pack totals) before they can publish.
+    drafts=[];try{const r=await fetch('../data/print-run-lab/drafts/index.json',{cache:'no-store'});if(r.ok){const d=await r.json();drafts=Array.isArray(d.drafts)?d.drafts.filter(x=>x&&typeof x.title==='string'&&typeof x.path==='string'&&/^[a-z0-9-]+\.json$/.test(x.path)&&!catalog.some(p=>p.title===x.title)):[];}}catch{}
+    if(drafts.length){const h=new Option('— Hermes drafts (need your input) —','');h.disabled=true;opts.push(h);for(const d of drafts)opts.push(new Option(d.title+' (draft)','draft:'+d.path));}
     $('projects').replaceChildren(...opts);
     if(selectedEntry)$('projects').value=selectedEntry.id;
-    $('catalogNotice').textContent=catalog.length?catalog.length+' published project'+(catalog.length===1?'':'s')+'.':'No shared projects have been published yet. The Finest example is available above.';
+    $('catalogNotice').textContent=catalog.length?catalog.length+' published project'+(catalog.length===1?'':'s')+(drafts.length?', '+drafts.length+' Hermes draft'+(drafts.length===1?'':'s'):'')+'.':'No shared projects have been published yet. The Finest example is available above.';
     const requested=new URLSearchParams(location.search).get('project');if(requested&&!selectedEntry&&catalog.some(p=>p.id===requested))await selectPublished(requested);
   }catch(e){if(sequence===loadSequence)$('catalogNotice').textContent=e.message+' The current view was kept.';}
 }
@@ -415,7 +422,17 @@ async function selectPublished(id){
   try{const a=await loadPublished(entry);if(sequence!==loadSequence)return;project=a.project;frozenSnapshot=a.calculation;selectedEntry=entry;editBase=null;resultPage=0;$('approvePublic').checked=false;validationStale=false;render();rememberPublic();notice('Published revision loaded read-only. Estimates remain provisional.');}
   catch(e){if(sequence===loadSequence)notice(e.message);}finally{if(sequence===loadSequence)setBusy(false);}
 }
-$('projects').addEventListener('change',e=>void selectPublished(e.target.value));
+async function selectDraft(path){
+  const d=drafts.find(x=>x.path===path);if(!d||busy)return;
+  if(!owner.authorized){notice('Sign in as the owner to open Hermes drafts.');return;}
+  if(project.families.length&&!confirm('Open this Hermes draft? Save your local draft first if you want to keep edits.'))return;
+  frozenSnapshot=null;selectedEntry=null;if(!await authorizeAuthoring())return;const sequence=++loadSequence;setBusy(true);
+  try{const r=await fetch('../data/print-run-lab/drafts/'+d.path,{cache:'no-store'});if(!r.ok)throw Error('Draft not available (HTTP '+r.status+').');
+    const p=await r.json();if(sequence!==loadSequence)return;
+    openProjectObject(p,'Hermes draft opened. '+(d.needs?d.needs+' ':'')+'Then publish.');}
+  catch(e){if(sequence===loadSequence)notice('Could not open draft: '+e.message);}finally{if(sequence===loadSequence)setBusy(false);}
+}
+$('projects').addEventListener('change',e=>{const v=e.target.value;if(v.startsWith('draft:'))void selectDraft(v.slice(6));else void selectPublished(v);});
 $('refreshProjects').addEventListener('click',()=>{if(!busy)void refreshCatalog();});
 async function unlockOwner(value){
   if(busy)return;const epoch=++authEpoch;$('signIn').disabled=true;

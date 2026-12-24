@@ -477,15 +477,21 @@
       "sport": "hockey",
       "code": "",
       "riskLevel": "medium",
-      "status": "approval_required",
+      "status": "failed",
       "recommendedAction": "Create approval task: inspect source checklist, import into Hockey source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z"
+      "updatedAt": "2026-12-24T16:57:07.948Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026 Upper Deck Wayne Gretzky Master Collection Hockey but it failed. DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
+      "autoExecutedAt": "2026-12-24T16:57:07.948Z"
     },
     {
       "id": "source_watch|baseball|2026 topps black and white baseball",
@@ -1163,7 +1169,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z"
+      "updatedAt": "2026-12-24T16:57:07.948Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2091,6 +2097,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1798131729752_alert",
+      "ts": "2026-12-24T16:57:07.948Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798131729303",
+      "ts": "2026-12-24T16:57:07.948Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Upper Deck Wayne Gretzky Master Collection Hockey -> failed (DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/) Checklist error: DNS error: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "validated",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798131729301",
+      "ts": "2026-12-24T16:57:07.948Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Upper Deck Wayne Gretzky Master Collection Hockey: Checklist sheet write failed. DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
+      "status": "failed",
+      "product": "2026 Upper Deck Wayne Gretzky Master Collection Hockey",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798131724617",
+      "ts": "2026-12-24T16:57:07.948Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1797958798014_alert",
       "ts": "2026-12-22T16:57:03.847Z",
       "type": "admin_alert",
@@ -2849,79 +2895,30 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1796230837798_alert",
-      "ts": "2026-12-02T16:57:04.213Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796230837091",
-      "ts": "2026-12-02T16:57:04.213Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Topps Gilded Collection Baseball -> failed (Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796230837091",
-      "ts": "2026-12-02T16:57:04.213Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026 Topps Gilded Collection Baseball: Checklist sheet write failed. Timeout: https://www.checklistcenter.com/2026-topps-gilded-collection-baseball-card-checklist/",
-      "status": "failed",
-      "product": "2026 Topps Gilded Collection Baseball",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796230831772",
-      "ts": "2026-12-02T16:57:04.213Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-22T16:57:03.847Z",
+    "generated_at": "2026-12-24T16:57:07.948Z",
     "checked": {
-      "checklist_count": 20,
+      "checklist_count": 0,
       "prv_count": 0,
       "skipped_ignored": 0
     },
     "completed_count": 0,
-    "needs_admin_count": 9,
-    "blocked_count": 2,
+    "needs_admin_count": 0,
+    "blocked_count": 3,
     "completed": [],
-    "needs_admin": [
-      "Checklist review: 2026 Upper Deck Wayne Gretzky Master Collection Hockey | hockey | missing",
-      "Checklist review: 2026 Panini Select WNBA Basketball | basketball | missing",
-      "Checklist review: 2026 Panini Immaculate Collection Football | football | missing",
-      "Checklist review: 2026 Panini Mangaverse Football | football | missing",
-      "Checklist review: 2026-27 Donruss Classics EuroLeague Basketball | basketball | missing",
-      "Checklist review: 2026 Topps Black and White Baseball | baseball | missing",
-      "Checklist review: 2026-27 Upper Deck Allure Hockey | hockey | missing",
-      "Checklist review: 2025-26 Topps Merlin UEFA Club Competitions Soccer | soccer | missing",
-      "Checklist review: 2026-27 Topps NBA Hoops Basketball | basketball | missing"
-    ],
+    "needs_admin": [],
     "blocked": [
-      "2026-27 Upper Deck Allure Hockey -> failed: Checklist source or target changed. Preview again before writing.",
+      "2026 Upper Deck Wayne Gretzky Master Collection Hockey -> failed: DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
+      "Checklist watch failed: DNS error: https://www.checklistcenter.com/",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
     "proof": [],
     "next_step": "Review blocked items first. Sentinel created/kept them out of full-auto until an admin or engineering fix is safe.",
-    "summary": "Checked 20 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 9 needs-admin item(s), 2 blocked/issue item(s)."
+    "summary": "Checked 0 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 0 needs-admin item(s), 3 blocked/issue item(s)."
   },
   "visual_tests": {
     "soccer|2025_26_topps_uefa_japan_edition": {
@@ -8203,7 +8200,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-22T16:59:58.061Z",
+  "saved_at": "2026-12-24T17:02:09.780Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

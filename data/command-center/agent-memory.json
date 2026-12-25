@@ -446,6 +446,48 @@
   ],
   "agent_actions": [
     {
+      "id": "source_watch|baseball|2026 leaf originals baseball",
+      "type": "source_import",
+      "source": "scheduled_deep_sheets",
+      "product": "2026 Leaf Originals Baseball",
+      "sport": "baseball",
+      "code": "",
+      "riskLevel": "medium",
+      "status": "failed",
+      "recommendedAction": "Create approval task: inspect source checklist, import into Baseball source sheet, publish that source, rebuild index if product is new, then retest search.",
+      "adminDecision": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "runUrl": "",
+      "sourceUrl": "https://www.checklistcenter.com/2026-leaf-originals-baseball-card-checklist/",
+      "createdAt": "2026-12-25T16:57:03.745Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026 Leaf Originals Baseball but it failed. Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "autoExecutedAt": "2026-12-25T16:57:03.745Z"
+    },
+    {
+      "id": "source_watch|football|2026 topps stadium club football",
+      "type": "source_import",
+      "source": "scheduled_deep_sheets",
+      "product": "2026 Topps Stadium Club Football",
+      "sport": "football",
+      "code": "",
+      "riskLevel": "medium",
+      "status": "approval_required",
+      "recommendedAction": "Create approval task: inspect source checklist, import into Football source sheet, publish that source, rebuild index if product is new, then retest search.",
+      "adminDecision": "",
+      "executionResult": "",
+      "validationResult": "",
+      "runUrl": "",
+      "sourceUrl": "https://www.checklistcenter.com/2026-topps-stadium-club-football-card-checklist/",
+      "createdAt": "2026-12-25T16:57:03.745Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z"
+    },
+    {
       "id": "source_watch|hockey|2026-27 upper deck allure hockey",
       "type": "source_import",
       "source": "scheduled_deep_sheets",
@@ -453,15 +495,15 @@
       "sport": "hockey",
       "code": "",
       "riskLevel": "medium",
-      "status": "failed",
+      "status": "approval_required",
       "recommendedAction": "Create approval task: inspect source checklist, import into Hockey source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "Checklist sheet write failed.",
-      "validationResult": "Checklist source or target changed. Preview again before writing.",
+      "executionResult": "",
+      "validationResult": "",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-27-upper-deck-allure-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -477,15 +519,15 @@
       "sport": "hockey",
       "code": "",
       "riskLevel": "medium",
-      "status": "failed",
+      "status": "approval_required",
       "recommendedAction": "Create approval task: inspect source checklist, import into Hockey source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "Checklist sheet write failed.",
-      "validationResult": "DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
+      "executionResult": "",
+      "validationResult": "",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2026-12-24T16:57:07.948Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -509,7 +551,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-black-and-white-baseball-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -533,7 +575,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-27-donruss-classics-euroleague-basketball-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -557,7 +599,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -581,7 +623,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-immaculate-collection-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z"
+      "updatedAt": "2026-12-25T16:57:03.745Z"
     },
     {
       "id": "source_watch|basketball|2026 panini select wnba basketball",
@@ -599,7 +641,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-select-wnba-basketball-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z"
+      "updatedAt": "2026-12-25T16:57:03.745Z"
     },
     {
       "id": "source_watch|basketball|2026-27 topps nba hoops basketball",
@@ -641,7 +683,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2025-26-topps-merlin-uefa-club-competitions-soccer-card-checklist/",
       "createdAt": "2026-12-12T16:57:04.139Z",
-      "updatedAt": "2026-12-22T16:57:03.847Z",
+      "updatedAt": "2026-12-25T16:57:03.745Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -1169,7 +1211,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-24T16:57:07.948Z"
+      "updatedAt": "2026-12-25T16:57:03.745Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2054,48 +2096,50 @@
       "sourceUrl": "https://slabsquatch.substack.com/p/2026-topps-chrome-premier-league",
       "createdAt": "2026-11-04T16:57:03.939Z",
       "updatedAt": "2026-11-04T16:57:03.939Z"
-    },
-    {
-      "id": "prv_watch|soccer|sneaky little print runs hiding in plain sight",
-      "type": "prv_source_review",
-      "source": "scheduled_prv_quick_json",
-      "product": "Sneaky Little Print Runs Hiding in Plain Sight",
-      "sport": "soccer",
-      "code": "",
-      "riskLevel": "medium",
-      "coverageState": "unverified",
-      "status": "approval_required",
-      "recommendedAction": "PRV does not appear to have this product. Review SlabSquatch post and decide whether to build Print Run Vault data.",
-      "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
-      "runUrl": "",
-      "sourceUrl": "https://slabsquatch.substack.com/p/sneaky-little-print-runs-hiding-in",
-      "createdAt": "2026-11-04T16:57:03.939Z",
-      "updatedAt": "2026-11-04T16:57:03.939Z"
-    },
-    {
-      "id": "prv_watch|baseball|2026 topps series 1 analysis and deep dive- spreadsheet attached",
-      "type": "prv_source_review",
-      "source": "scheduled_prv_quick_json",
-      "product": "2026 Topps Series 1 Analysis & Deep Dive- Spreadsheet Attached",
-      "sport": "baseball",
-      "code": "",
-      "riskLevel": "medium",
-      "coverageState": "unverified",
-      "status": "approval_required",
-      "recommendedAction": "PRV does not appear to have this product. Review SlabSquatch post and decide whether to build Print Run Vault data.",
-      "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
-      "runUrl": "",
-      "sourceUrl": "https://slabsquatch.substack.com/p/2026-topps-series-1-analysis-and",
-      "createdAt": "2026-11-04T16:57:03.939Z",
-      "updatedAt": "2026-11-04T16:57:03.939Z"
     }
   ],
   "agent_run_queue": [],
   "activity_log": [
+    {
+      "id": "log_1798218031547_alert",
+      "ts": "2026-12-25T16:57:03.745Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798218030986",
+      "ts": "2026-12-25T16:57:03.745Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 10 actionable from 20 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Leaf Originals Baseball -> failed (Sport, year, manufacturer and product are required to resolve checklist identity.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "needs_review",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798218030985",
+      "ts": "2026-12-25T16:57:03.745Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Leaf Originals Baseball: Checklist sheet write failed. Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "status": "failed",
+      "product": "2026 Leaf Originals Baseball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798218027373",
+      "ts": "2026-12-25T16:57:03.745Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
     {
       "id": "log_1798131729752_alert",
       "ts": "2026-12-24T16:57:07.948Z",
@@ -2855,70 +2899,40 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1796317347678_alert",
-      "ts": "2026-12-03T16:57:04.428Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796317347257",
-      "ts": "2026-12-03T16:57:04.428Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2025-26 Topps Stadium Club Basketball -> failed (Timeout: https://www.checklistcenter.com/2025-26-topps-stadium-club-basketball-card-checklist/) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796317347256",
-      "ts": "2026-12-03T16:57:04.428Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2025-26 Topps Stadium Club Basketball: Checklist sheet write failed. Timeout: https://www.checklistcenter.com/2025-26-topps-stadium-club-basketball-card-checklist/",
-      "status": "failed",
-      "product": "2025-26 Topps Stadium Club Basketball",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796317341061",
-      "ts": "2026-12-03T16:57:04.428Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-24T16:57:07.948Z",
+    "generated_at": "2026-12-25T16:57:03.745Z",
     "checked": {
-      "checklist_count": 0,
+      "checklist_count": 20,
       "prv_count": 0,
       "skipped_ignored": 0
     },
     "completed_count": 0,
-    "needs_admin_count": 0,
-    "blocked_count": 3,
+    "needs_admin_count": 10,
+    "blocked_count": 2,
     "completed": [],
-    "needs_admin": [],
+    "needs_admin": [
+      "Checklist review: 2026 Topps Stadium Club Football | football | missing",
+      "Checklist review: 2026 Leaf Originals Baseball | baseball | missing",
+      "Checklist review: 2026 Upper Deck Wayne Gretzky Master Collection Hockey | hockey | missing",
+      "Checklist review: 2026 Panini Select WNBA Basketball | basketball | missing",
+      "Checklist review: 2026 Panini Immaculate Collection Football | football | missing",
+      "Checklist review: 2026 Panini Mangaverse Football | football | missing",
+      "Checklist review: 2026-27 Donruss Classics EuroLeague Basketball | basketball | missing",
+      "Checklist review: 2026 Topps Black and White Baseball | baseball | missing",
+      "Checklist review: 2026-27 Upper Deck Allure Hockey | hockey | missing",
+      "Checklist review: 2025-26 Topps Merlin UEFA Club Competitions Soccer | soccer | missing"
+    ],
     "blocked": [
-      "2026 Upper Deck Wayne Gretzky Master Collection Hockey -> failed: DNS error: https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
-      "Checklist watch failed: DNS error: https://www.checklistcenter.com/",
+      "2026 Leaf Originals Baseball -> failed: Sport, year, manufacturer and product are required to resolve checklist identity.",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
     "proof": [],
     "next_step": "Review blocked items first. Sentinel created/kept them out of full-auto until an admin or engineering fix is safe.",
-    "summary": "Checked 0 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 0 needs-admin item(s), 3 blocked/issue item(s)."
+    "summary": "Checked 20 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 10 needs-admin item(s), 2 blocked/issue item(s)."
   },
   "visual_tests": {
     "soccer|2025_26_topps_uefa_japan_edition": {
@@ -8200,7 +8214,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-24T17:02:09.780Z",
+  "saved_at": "2026-12-25T17:00:31.800Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

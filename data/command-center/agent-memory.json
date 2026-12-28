@@ -461,13 +461,13 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-leaf-originals-baseball-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z",
+      "updatedAt": "2026-12-28T16:57:03.427Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
       "visualRunUrl": "",
       "repairProof": "Agent attempted repair for 2026 Leaf Originals Baseball but it failed. Sport, year, manufacturer and product are required to resolve checklist identity.",
-      "autoExecutedAt": "2026-12-27T16:57:04.091Z"
+      "autoExecutedAt": "2026-12-28T16:57:03.427Z"
     },
     {
       "id": "source_watch|football|2026 topps stadium club football",
@@ -485,7 +485,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-stadium-club-football-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z",
+      "updatedAt": "2026-12-28T16:57:03.427Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -533,7 +533,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z",
+      "updatedAt": "2026-12-28T16:57:03.427Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -605,7 +605,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z",
+      "updatedAt": "2026-12-28T16:57:03.427Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -629,7 +629,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-immaculate-collection-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z"
+      "updatedAt": "2026-12-28T16:57:03.427Z"
     },
     {
       "id": "source_watch|basketball|2026 panini select wnba basketball",
@@ -647,7 +647,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-select-wnba-basketball-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z"
+      "updatedAt": "2026-12-28T16:57:03.427Z"
     },
     {
       "id": "source_watch|basketball|2026-27 topps nba hoops basketball",
@@ -1217,7 +1217,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-27T16:57:04.091Z"
+      "updatedAt": "2026-12-28T16:57:03.427Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2107,6 +2107,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1798477201970_alert",
+      "ts": "2026-12-28T16:57:03.427Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798477201652",
+      "ts": "2026-12-28T16:57:03.427Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 6 actionable from 10 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Leaf Originals Baseball -> failed (Sport, year, manufacturer and product are required to resolve checklist identity.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "needs_review",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798477201651",
+      "ts": "2026-12-28T16:57:03.427Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Leaf Originals Baseball: Checklist sheet write failed. Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "status": "failed",
+      "product": "2026 Leaf Originals Baseball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798477197609",
+      "ts": "2026-12-28T16:57:03.427Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1798390796327_alert",
       "ts": "2026-12-27T16:57:04.091Z",
       "type": "admin_alert",
@@ -2865,59 +2905,19 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1796576407187_alert",
-      "ts": "2026-12-06T16:57:03.422Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796576406913",
-      "ts": "2026-12-06T16:57:03.422Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Panini Absolute Football -> failed (Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796576406912",
-      "ts": "2026-12-06T16:57:03.422Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026 Panini Absolute Football: Checklist sheet write failed. Timeout: https://www.checklistcenter.com/2026-panini-absolute-football-card-checklist/",
-      "status": "failed",
-      "product": "2026 Panini Absolute Football",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796576401163",
-      "ts": "2026-12-06T16:57:03.422Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-27T16:57:04.091Z",
+    "generated_at": "2026-12-28T16:57:03.427Z",
     "checked": {
-      "checklist_count": 20,
+      "checklist_count": 10,
       "prv_count": 0,
       "skipped_ignored": 0
     },
     "completed_count": 0,
-    "needs_admin_count": 10,
+    "needs_admin_count": 6,
     "blocked_count": 2,
     "completed": [],
     "needs_admin": [
@@ -2926,11 +2926,7 @@
       "Checklist review: 2026 Upper Deck Wayne Gretzky Master Collection Hockey | hockey | missing",
       "Checklist review: 2026 Panini Select WNBA Basketball | basketball | missing",
       "Checklist review: 2026 Panini Immaculate Collection Football | football | missing",
-      "Checklist review: 2026 Panini Mangaverse Football | football | missing",
-      "Checklist review: 2026-27 Donruss Classics EuroLeague Basketball | basketball | missing",
-      "Checklist review: 2026 Topps Black and White Baseball | baseball | missing",
-      "Checklist review: 2026-27 Upper Deck Allure Hockey | hockey | missing",
-      "Checklist review: 2025-26 Topps Merlin UEFA Club Competitions Soccer | soccer | missing"
+      "Checklist review: 2026 Panini Mangaverse Football | football | missing"
     ],
     "blocked": [
       "2026 Leaf Originals Baseball -> failed: Sport, year, manufacturer and product are required to resolve checklist identity.",
@@ -2938,7 +2934,7 @@
     ],
     "proof": [],
     "next_step": "Review blocked items first. Sentinel created/kept them out of full-auto until an admin or engineering fix is safe.",
-    "summary": "Checked 20 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 10 needs-admin item(s), 2 blocked/issue item(s)."
+    "summary": "Checked 10 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 6 needs-admin item(s), 2 blocked/issue item(s)."
   },
   "visual_tests": {
     "soccer|2025_26_topps_uefa_japan_edition": {
@@ -8220,7 +8216,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-27T16:59:56.339Z",
+  "saved_at": "2026-12-28T17:00:02.064Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

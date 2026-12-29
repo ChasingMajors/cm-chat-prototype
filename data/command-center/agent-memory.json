@@ -461,13 +461,13 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-leaf-originals-baseball-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z",
+      "updatedAt": "2026-12-29T16:57:05.758Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
       "visualRunUrl": "",
       "repairProof": "Agent attempted repair for 2026 Leaf Originals Baseball but it failed. Sport, year, manufacturer and product are required to resolve checklist identity.",
-      "autoExecutedAt": "2026-12-28T16:57:03.427Z"
+      "autoExecutedAt": "2026-12-29T16:57:05.758Z"
     },
     {
       "id": "source_watch|football|2026 topps stadium club football",
@@ -485,7 +485,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-stadium-club-football-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z",
+      "updatedAt": "2026-12-29T16:57:05.758Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -533,7 +533,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z",
+      "updatedAt": "2026-12-29T16:57:05.758Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -605,7 +605,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-mangaverse-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z",
+      "updatedAt": "2026-12-29T16:57:05.758Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -629,7 +629,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-immaculate-collection-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z"
+      "updatedAt": "2026-12-29T16:57:05.758Z"
     },
     {
       "id": "source_watch|basketball|2026 panini select wnba basketball",
@@ -647,7 +647,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-select-wnba-basketball-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z"
+      "updatedAt": "2026-12-29T16:57:05.758Z"
     },
     {
       "id": "source_watch|basketball|2026-27 topps nba hoops basketball",
@@ -1217,7 +1217,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-28T16:57:03.427Z"
+      "updatedAt": "2026-12-29T16:57:05.758Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2107,6 +2107,46 @@
   "agent_run_queue": [],
   "activity_log": [
     {
+      "id": "log_1798563711637_alert",
+      "ts": "2026-12-29T16:57:05.758Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798563710730",
+      "ts": "2026-12-29T16:57:05.758Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 6 actionable from 10 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Leaf Originals Baseball -> failed (Sport, year, manufacturer and product are required to resolve checklist identity.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "needs_review",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798563710729",
+      "ts": "2026-12-29T16:57:05.758Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Leaf Originals Baseball: Checklist sheet write failed. Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "status": "failed",
+      "product": "2026 Leaf Originals Baseball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798563707415",
+      "ts": "2026-12-29T16:57:05.758Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
+    {
       "id": "log_1798477201970_alert",
       "ts": "2026-12-28T16:57:03.427Z",
       "type": "admin_alert",
@@ -2865,52 +2905,12 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1796662815372_alert",
-      "ts": "2026-12-07T16:57:03.831Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796662814993",
-      "ts": "2026-12-07T16:57:03.831Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Panini Prizm Black NWSL Soccer -> failed (Checklist source or target changed. Preview again before writing.) Checklist error: Timeout: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796662814992",
-      "ts": "2026-12-07T16:57:03.831Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2026 Panini Prizm Black NWSL Soccer: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
-      "status": "failed",
-      "product": "2026 Panini Prizm Black NWSL Soccer",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796662809687",
-      "ts": "2026-12-07T16:57:03.831Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-28T16:57:03.427Z",
+    "generated_at": "2026-12-29T16:57:05.758Z",
     "checked": {
       "checklist_count": 10,
       "prv_count": 0,
@@ -8216,7 +8216,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-28T17:00:02.064Z",
+  "saved_at": "2026-12-29T17:01:51.786Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

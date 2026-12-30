@@ -446,6 +446,30 @@
   ],
   "agent_actions": [
     {
+      "id": "source_watch|soccer|2026 panini flawless fifa world cup soccer",
+      "type": "source_import",
+      "source": "scheduled_deep_sheets",
+      "product": "2026 Panini Flawless FIFA World Cup Soccer",
+      "sport": "soccer",
+      "code": "",
+      "riskLevel": "medium",
+      "status": "failed",
+      "recommendedAction": "Create approval task: inspect source checklist, import into Soccer source sheet, publish that source, rebuild index if product is new, then retest search.",
+      "adminDecision": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Checklist source or target changed. Preview again before writing.",
+      "runUrl": "",
+      "sourceUrl": "https://www.checklistcenter.com/2026-panini-flawless-fifa-world-cup-soccer-card-checklist/",
+      "createdAt": "2026-12-30T16:57:03.961Z",
+      "updatedAt": "2026-12-30T16:57:03.961Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026 Panini Flawless FIFA World Cup Soccer but it failed. Checklist source or target changed. Preview again before writing.",
+      "autoExecutedAt": "2026-12-30T16:57:03.961Z"
+    },
+    {
       "id": "source_watch|baseball|2026 leaf originals baseball",
       "type": "source_import",
       "source": "scheduled_deep_sheets",
@@ -453,15 +477,15 @@
       "sport": "baseball",
       "code": "",
       "riskLevel": "medium",
-      "status": "failed",
+      "status": "approval_required",
       "recommendedAction": "Create approval task: inspect source checklist, import into Baseball source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "Checklist sheet write failed.",
-      "validationResult": "Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "executionResult": "",
+      "validationResult": "",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-leaf-originals-baseball-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2026-12-29T16:57:05.758Z",
+      "updatedAt": "2026-12-30T16:57:03.961Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -485,7 +509,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-stadium-club-football-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2026-12-29T16:57:05.758Z",
+      "updatedAt": "2026-12-30T16:57:03.961Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -533,7 +557,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2026-12-29T16:57:05.758Z",
+      "updatedAt": "2026-12-30T16:57:03.961Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -629,7 +653,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-immaculate-collection-football-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-29T16:57:05.758Z"
+      "updatedAt": "2026-12-30T16:57:03.961Z"
     },
     {
       "id": "source_watch|basketball|2026 panini select wnba basketball",
@@ -647,7 +671,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-select-wnba-basketball-card-checklist/",
       "createdAt": "2026-12-19T16:57:05.201Z",
-      "updatedAt": "2026-12-29T16:57:05.758Z"
+      "updatedAt": "2026-12-30T16:57:03.961Z"
     },
     {
       "id": "source_watch|basketball|2026-27 topps nba hoops basketball",
@@ -1217,7 +1241,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2026-12-29T16:57:05.758Z"
+      "updatedAt": "2026-12-30T16:57:03.961Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2083,29 +2107,50 @@
       "sourceUrl": "https://slabsquatch.substack.com/p/2025-26-topps-uefa-club-competitions-60c",
       "createdAt": "2026-11-04T16:57:03.939Z",
       "updatedAt": "2026-11-04T16:57:03.939Z"
-    },
-    {
-      "id": "prv_watch|soccer|2026_topps_chrome_premier_league_soccer",
-      "type": "prv_source_review",
-      "source": "scheduled_prv_quick_json",
-      "product": "2026 Topps Chrome Premier League Soccer",
-      "sport": "soccer",
-      "code": "2026_topps_chrome_premier_league_soccer",
-      "riskLevel": "low",
-      "coverageState": "uncertain_match",
-      "status": "approval_required",
-      "recommendedAction": "Product identity is ambiguous; review the name, season and edition before importing.",
-      "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
-      "runUrl": "",
-      "sourceUrl": "https://slabsquatch.substack.com/p/2026-topps-chrome-premier-league",
-      "createdAt": "2026-11-04T16:57:03.939Z",
-      "updatedAt": "2026-11-04T16:57:03.939Z"
     }
   ],
   "agent_run_queue": [],
   "activity_log": [
+    {
+      "id": "log_1798650005878_alert",
+      "ts": "2026-12-30T16:57:03.961Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798650005585",
+      "ts": "2026-12-30T16:57:03.961Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 6 actionable from 10 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Panini Flawless FIFA World Cup Soccer -> failed (Checklist source or target changed. Preview again before writing.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "needs_review",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798650005584",
+      "ts": "2026-12-30T16:57:03.961Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Panini Flawless FIFA World Cup Soccer: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
+      "status": "failed",
+      "product": "2026 Panini Flawless FIFA World Cup Soccer",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798650002812",
+      "ts": "2026-12-30T16:57:03.961Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
     {
       "id": "log_1798563711637_alert",
       "ts": "2026-12-29T16:57:05.758Z",
@@ -2865,52 +2910,12 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1796749228116_alert",
-      "ts": "2026-12-08T16:57:03.840Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796749227331",
-      "ts": "2026-12-08T16:57:03.840Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 13 actionable from 20 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2025-26 Upper Deck The Cup Hockey -> failed (Checklist source or target changed. Preview again before writing.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "needs_review",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796749227330",
-      "ts": "2026-12-08T16:57:03.840Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2025-26 Upper Deck The Cup Hockey: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
-      "status": "failed",
-      "product": "2025-26 Upper Deck The Cup Hockey",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1796749224432",
-      "ts": "2026-12-08T16:57:03.840Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2026-12-29T16:57:05.758Z",
+    "generated_at": "2026-12-30T16:57:03.961Z",
     "checked": {
       "checklist_count": 10,
       "prv_count": 0,
@@ -2921,15 +2926,15 @@
     "blocked_count": 2,
     "completed": [],
     "needs_admin": [
+      "Checklist review: 2026 Panini Flawless FIFA World Cup Soccer | soccer | missing",
       "Checklist review: 2026 Topps Stadium Club Football | football | missing",
       "Checklist review: 2026 Leaf Originals Baseball | baseball | missing",
       "Checklist review: 2026 Upper Deck Wayne Gretzky Master Collection Hockey | hockey | missing",
       "Checklist review: 2026 Panini Select WNBA Basketball | basketball | missing",
-      "Checklist review: 2026 Panini Immaculate Collection Football | football | missing",
-      "Checklist review: 2026 Panini Mangaverse Football | football | missing"
+      "Checklist review: 2026 Panini Immaculate Collection Football | football | missing"
     ],
     "blocked": [
-      "2026 Leaf Originals Baseball -> failed: Sport, year, manufacturer and product are required to resolve checklist identity.",
+      "2026 Panini Flawless FIFA World Cup Soccer -> failed: Checklist source or target changed. Preview again before writing.",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
     "proof": [],
@@ -8216,7 +8221,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2026-12-29T17:01:51.786Z",
+  "saved_at": "2026-12-30T17:00:05.892Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {

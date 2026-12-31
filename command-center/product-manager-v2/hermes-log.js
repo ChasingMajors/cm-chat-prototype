@@ -6,10 +6,10 @@
   const ago=v=>{const ms=Date.now()-Date.parse(v);if(!Number.isFinite(ms))return '—';const h=Math.round(ms/3600000);return h<1?'under an hour ago':h<48?h+' h ago':Math.round(h/24)+' days ago';};
   const num=n=>Number.isInteger(n)?n.toLocaleString():'—';
   const STAGE={announced:'Announced',checklist:'Checklist found',cv_published:'In CV',odds:'Odds found',prl_published:'In Print Run Lab',prv_published:'PRV published',prv_held:'PRV held',done:'Done'};
-  const STEP={missing:'—',found:'Found',downloaded:'Downloaded',published:'Published',verified:'Verified',held:'Held',failed:'Failed',not_applicable:'N/A',waiting:'Waiting'};
+  const STEP={missing:'—',found:'Found',downloaded:'Downloaded',published:'Published',verified:'Verified',held:'Held',failed:'Failed',not_applicable:'N/A',waiting:'Waiting',ready:'Ready: click Update PRV',draft:'Draft: needs your input'};
   const NEED={serial_review:'Serial review',name_conflict:'Name conflict',blocked:'Blocked',failed:'Failed',check:'Check'};
   const chip=(text,kind)=>el('span',text,'badge '+(kind||''));
-  const stepKind=s=>({published:'complete',verified:'complete',downloaded:'complete',found:'partial',held:'sync-issue',failed:'sync-issue',not_applicable:'missing',waiting:'missing'}[s]||'missing');
+  const stepKind=s=>({published:'complete',verified:'complete',downloaded:'complete',found:'partial',held:'sync-issue',failed:'sync-issue',not_applicable:'missing',waiting:'missing',ready:'partial',draft:'partial'}[s]||'missing');
   function cell(step,extra){const td=el('td');td.append(chip(STEP[step?.status]||'—',stepKind(step?.status)));if(extra)td.append(el('div',extra,'more'));return td;}
   function needsAll(data){
     const out=[];

@@ -446,6 +446,30 @@
   ],
   "agent_actions": [
     {
+      "id": "source_watch|baseball|2026 panini three and two baseball",
+      "type": "source_import",
+      "source": "scheduled_deep_sheets",
+      "product": "2026 Panini Three And Two Baseball",
+      "sport": "baseball",
+      "code": "",
+      "riskLevel": "medium",
+      "status": "failed",
+      "recommendedAction": "Create approval task: inspect source checklist, import into Baseball source sheet, publish that source, rebuild index if product is new, then retest search.",
+      "adminDecision": "",
+      "executionResult": "Checklist sheet write failed.",
+      "validationResult": "Checklist source or target changed. Preview again before writing.",
+      "runUrl": "",
+      "sourceUrl": "https://www.checklistcenter.com/2026-panini-three-and-two-baseball-card-checklist/",
+      "createdAt": "2027-01-02T16:57:03.855Z",
+      "updatedAt": "2027-01-02T16:57:03.855Z",
+      "targetBucket": "",
+      "pendingValidationAttempts": 0,
+      "visualStartedAt": "",
+      "visualRunUrl": "",
+      "repairProof": "Agent attempted repair for 2026 Panini Three And Two Baseball but it failed. Checklist source or target changed. Preview again before writing.",
+      "autoExecutedAt": "2027-01-02T16:57:03.855Z"
+    },
+    {
       "id": "source_watch|football|2006 panini prizm football",
       "type": "source_import",
       "source": "scheduled_deep_sheets",
@@ -453,15 +477,15 @@
       "sport": "football",
       "code": "",
       "riskLevel": "medium",
-      "status": "failed",
+      "status": "approval_required",
       "recommendedAction": "Create approval task: inspect source checklist, import into Football source sheet, publish that source, rebuild index if product is new, then retest search.",
       "adminDecision": "",
-      "executionResult": "Checklist sheet write failed.",
-      "validationResult": "DNS error: https://www.checklistcenter.com/2006-panini-prizm-football-card-checklist/",
+      "executionResult": "",
+      "validationResult": "",
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2006-panini-prizm-football-card-checklist/",
       "createdAt": "2027-01-01T16:57:04.561Z",
-      "updatedAt": "2027-01-01T16:57:04.561Z",
+      "updatedAt": "2027-01-02T16:57:03.855Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -485,7 +509,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-panini-flawless-fifa-world-cup-soccer-card-checklist/",
       "createdAt": "2026-12-30T16:57:03.961Z",
-      "updatedAt": "2027-01-01T16:57:04.561Z",
+      "updatedAt": "2027-01-02T16:57:03.855Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -509,7 +533,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-leaf-originals-baseball-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2027-01-01T16:57:04.561Z",
+      "updatedAt": "2027-01-02T16:57:03.855Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -533,7 +557,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-topps-stadium-club-football-card-checklist/",
       "createdAt": "2026-12-25T16:57:03.745Z",
-      "updatedAt": "2027-01-01T16:57:04.561Z",
+      "updatedAt": "2027-01-02T16:57:03.855Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -581,7 +605,7 @@
       "runUrl": "",
       "sourceUrl": "https://www.checklistcenter.com/2026-upper-deck-wayne-gretzky-master-collection-hockey-card-checklist/",
       "createdAt": "2026-12-22T16:57:03.847Z",
-      "updatedAt": "2027-01-01T16:57:04.561Z",
+      "updatedAt": "2027-01-02T16:57:03.855Z",
       "targetBucket": "",
       "pendingValidationAttempts": 0,
       "visualStartedAt": "",
@@ -1265,7 +1289,7 @@
       "runUrl": "",
       "sourceUrl": "",
       "createdAt": "2026-11-10T16:57:05.347Z",
-      "updatedAt": "2027-01-01T16:57:04.561Z"
+      "updatedAt": "2027-01-02T16:57:03.855Z"
     },
     {
       "id": "source_watch|basketball|2026 panini impeccable wnba basketball",
@@ -2093,29 +2117,50 @@
       "sourceUrl": "https://slabsquatch.substack.com/p/2025-topps-stadium-club-analysis",
       "createdAt": "2026-11-04T16:57:03.939Z",
       "updatedAt": "2026-11-04T16:57:03.939Z"
-    },
-    {
-      "id": "prv_watch|basketball|2025_26_topps_midnight_basketball",
-      "type": "prv_source_review",
-      "source": "scheduled_prv_quick_json",
-      "product": "2025-26 Topps Midnight Basketball",
-      "sport": "basketball",
-      "code": "2025_26_topps_midnight_basketball",
-      "riskLevel": "low",
-      "coverageState": "unverified",
-      "status": "approval_required",
-      "recommendedAction": "Existing product found; source comparison is pending. Open Preview or run another cycle.",
-      "adminDecision": "",
-      "executionResult": "",
-      "validationResult": "",
-      "runUrl": "",
-      "sourceUrl": "https://slabsquatch.substack.com/p/202526-topps-midnight-nba-analysis-a70",
-      "createdAt": "2026-11-04T16:57:03.939Z",
-      "updatedAt": "2026-11-04T16:57:03.939Z"
     }
   ],
   "agent_run_queue": [],
   "activity_log": [
+    {
+      "id": "log_1798909176155_alert",
+      "ts": "2027-01-02T16:57:03.855Z",
+      "type": "admin_alert",
+      "title": "CM Sentinel needs admin now",
+      "detail": "Alert sent via email.",
+      "status": "sent",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798909175604",
+      "ts": "2027-01-02T16:57:03.855Z",
+      "type": "agent_sweep",
+      "title": "Scheduled Agent Sweep complete",
+      "detail": "Checklist: 6 actionable from 10 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2026 Panini Three And Two Baseball -> failed (Checklist source or target changed. Preview again before writing.) PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
+      "status": "needs_review",
+      "product": "",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798909175603",
+      "ts": "2027-01-02T16:57:03.855Z",
+      "type": "auto_action",
+      "title": "Full-auto action failed",
+      "detail": "2026 Panini Three And Two Baseball: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
+      "status": "failed",
+      "product": "2026 Panini Three And Two Baseball",
+      "source": "operator_backend"
+    },
+    {
+      "id": "log_1798909173382",
+      "ts": "2027-01-02T16:57:03.855Z",
+      "type": "prv_sync",
+      "title": "Scheduled PRV sync complete",
+      "detail": "Scheduled PRV JSON sync completed.",
+      "status": "validated",
+      "product": "Print Run Vault",
+      "source": "operator_backend"
+    },
     {
       "id": "log_1798822767786_alert",
       "ts": "2027-01-01T16:57:04.561Z",
@@ -2875,62 +2920,23 @@
       "status": "validated",
       "product": "Print Run Vault",
       "source": "operator_backend"
-    },
-    {
-      "id": "log_1797008433917_alert",
-      "ts": "2026-12-11T16:57:03.989Z",
-      "type": "admin_alert",
-      "title": "CM Sentinel needs admin now",
-      "detail": "Alert sent via email.",
-      "status": "sent",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1797008433292",
-      "ts": "2026-12-11T16:57:03.989Z",
-      "type": "agent_sweep",
-      "title": "Scheduled Agent Sweep complete",
-      "detail": "Checklist: 0 actionable from 0 checked. PRV: 0 actionable from 0 checked. PRV sync: passed. Auto actions: 1 run. 2025 26 Upper Deck The Cup Hockey -> failed (Checklist source or target changed. Preview again before writing.) Checklist error: DNS error: https://www.checklistcenter.com/ PRV source error: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20",
-      "status": "validated",
-      "product": "",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1797008433291",
-      "ts": "2026-12-11T16:57:03.989Z",
-      "type": "auto_action",
-      "title": "Full-auto action failed",
-      "detail": "2025 26 Upper Deck The Cup Hockey: Checklist sheet write failed. Checklist source or target changed. Preview again before writing.",
-      "status": "failed",
-      "product": "2025 26 Upper Deck The Cup Hockey",
-      "source": "operator_backend"
-    },
-    {
-      "id": "log_1797008428183",
-      "ts": "2026-12-11T16:57:03.989Z",
-      "type": "prv_sync",
-      "title": "Scheduled PRV sync complete",
-      "detail": "Scheduled PRV JSON sync completed.",
-      "status": "validated",
-      "product": "Print Run Vault",
-      "source": "operator_backend"
     }
   ],
   "last_agent_report": {
     "ok": false,
     "status": "issue",
-    "generated_at": "2027-01-01T16:57:04.561Z",
+    "generated_at": "2027-01-02T16:57:03.855Z",
     "checked": {
       "checklist_count": 10,
       "prv_count": 0,
       "skipped_ignored": 0
     },
     "completed_count": 0,
-    "needs_admin_count": 5,
+    "needs_admin_count": 6,
     "blocked_count": 2,
     "completed": [],
     "needs_admin": [
+      "Checklist review: 2026 Panini Three And Two Baseball | baseball | missing",
       "Checklist review: 2006 Panini Prizm Football | football | missing",
       "Checklist review: 2026 Panini Flawless FIFA World Cup Soccer | soccer | missing",
       "Checklist review: 2026 Topps Stadium Club Football | football | missing",
@@ -2938,12 +2944,12 @@
       "Checklist review: 2026 Upper Deck Wayne Gretzky Master Collection Hockey | hockey | missing"
     ],
     "blocked": [
-      "2006 Panini Prizm Football -> failed: DNS error: https://www.checklistcenter.com/2006-panini-prizm-football-card-checklist/",
+      "2026 Panini Three And Two Baseball -> failed: Checklist source or target changed. Preview again before writing.",
       "PRV watch failed: Print-run source discovery failed: Fetch failed 400 for https://slabsquatch.substack.com/api/v1/archive?sort=new&search=&offset=0&limit=20"
     ],
     "proof": [],
     "next_step": "Review blocked items first. Sentinel created/kept them out of full-auto until an admin or engineering fix is safe.",
-    "summary": "Checked 10 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 5 needs-admin item(s), 2 blocked/issue item(s)."
+    "summary": "Checked 10 checklist source item(s) and 0 PRV source item(s). 0 completed/progress item(s), 6 needs-admin item(s), 2 blocked/issue item(s)."
   },
   "visual_tests": {
     "soccer|2025_26_topps_uefa_japan_edition": {
@@ -8225,7 +8231,7 @@
     }
   },
   "operator_endpoint": "https://script.google.com/macros/s/AKfycbyH90r_uVKKVyEUPAzQv65PlMC7j6LGYxq3s2HWAjBwkpTsLOo8U7KPhBWCD-6ExRjc/exec",
-  "saved_at": "2027-01-01T16:59:27.859Z",
+  "saved_at": "2027-01-02T16:59:36.216Z",
   "saved_by": "cm_command_center_operator",
   "json_publish_retry_queue": [
     {
